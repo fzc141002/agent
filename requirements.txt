@@ -1,0 +1,7 @@
+# TOTAL-QA 核心依赖
+openai>=1.0.0
+numpy>=1.24.0
+python-dotenv>=1.0.0
+
+# 向量检索 (可选，不装则降级为 BM25 关键词检索)
+sentence-transformers>=2.2.0

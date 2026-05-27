@@ -1,0 +1,3333 @@
+[
+  {
+    "template_id": "TID_c4b747",
+    "template_name": "Entity Location Lookup",
+    "description": "Determining the geographical location (city, country) associated with a specific organization or entity.",
+    "target_source": "",
+    "reason_flow": [
+      "Identify the organization or entity name.",
+      "Access knowledge base regarding the entity's administrative details.",
+      "Extract the location attribute (e.g., headquarters city)."
+    ],
+    "input_vars": [],
+    "output_var": "Entity Location Lookup",
+    "example": {
+      "example_problem": "星巴克总部位于哪个城市？",
+      "solution_steps": "Step 1: Identify entity 'Starbucks'. Step 2: Retrieve headquarters location. Step 3: Identify city as Seattle.",
+      "final_answer": "西雅图"
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_fc8465",
+    "template_name": "Landmark Feature Identification",
+    "description": "Identifying a specific landmark or location based on a unique feature or activity associated with it.",
+    "target_source": "",
+    "reason_flow": [
+      "Identify the target location or scope (e.g., a specific city).",
+      "Identify the distinctive feature or activity described in the query.",
+      "Match the feature to the specific landmark within the target scope."
+    ],
+    "input_vars": [],
+    "output_var": "Landmark Feature Identification",
+    "example": {
+      "example_problem": "西雅图哪个著名市场以飞鱼表演闻名？",
+      "solution_steps": "Step 1: Scope is 'Seattle'. Step 2: Feature is 'flying fish show'. Step 3: Match to 'Pike Place Market'.",
+      "final_answer": "派克市场"
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_6e6639",
+    "template_name": "Superlative Entity Identification",
+    "description": "Identifying a specific entity based on a superlative condition (e.g., largest, highest, first) within a given category or location.",
+    "target_source": "",
+    "reason_flow": [
+      "Analyze the query to determine the category (e.g., cities) and the scope (e.g., Washington State).",
+      "Apply the superlative filter (e.g., 'largest' by population) to the entities within that scope.",
+      "Select the single entity that satisfies the condition."
+    ],
+    "input_vars": [],
+    "output_var": "Superlative Entity Identification",
+    "example": {
+      "example_problem": "华盛顿州最大的城市是哪一个？",
+      "solution_steps": [
+        "确定范围：华盛顿州的城市。",
+        "应用条件：比较人口数量，寻找最大值。",
+        "确定结果：西雅图(Seattle)。"
+      ],
+      "final_answer": "西雅图(Seattle)"
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_6d2249",
+    "template_name": "Attribute Retrieval",
+    "description": "Retrieving a specific property or attribute of a known entity.",
+    "target_source": "",
+    "reason_flow": [
+      "Identify the subject entity (e.g., Seattle).",
+      "Identify the specific attribute requested (e.g., iconic landmark).",
+      "Retrieve the value associated with that attribute for the subject."
+    ],
+    "input_vars": [],
+    "output_var": "Attribute Retrieval",
+    "example": {
+      "example_problem": "西雅图的标志性地标建筑是什么？",
+      "solution_steps": [
+        "确认主体：西雅图。",
+        "确认目标属性：标志性地标建筑。",
+        "检索关联信息：太空针塔。"
+      ],
+      "final_answer": "太空针塔(Space Needle)"
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_edfc42",
+    "template_name": "Conditional Logic Application",
+    "description": "Determining a value based on specific conditions or scenarios.",
+    "target_source": "",
+    "reason_flow": [
+      "Identify the target field to be populated.",
+      "List the distinct scenarios or conditions that affect the value.",
+      "Map each scenario to its specific logic or value derivation.",
+      "Formulate the final conditional rule."
+    ],
+    "input_vars": [],
+    "output_var": "Conditional Logic Application",
+    "example": {
+      "example_problem": "如何确定计划发车时间的具体规则？",
+      "solution_steps": [
+        "Identify that '计划发车时间' depends on '用车场景'.",
+        "Differentiate between '短驳场景' and '其他场景'.",
+        "Apply the specific time offsets (+30 mins vs +60 mins) based on the scenario."
+      ],
+      "final_answer": "计划发车时间根据用车场景补全：短驳场景为预约提货时间+30分钟，其他场景为预约提货时间+60分钟。"
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_f392bb",
+    "template_name": "Dependency-Based Calculation",
+    "description": "Calculating a value using a formula that relies on other computed or input values.",
+    "target_source": "",
+    "reason_flow": [
+      "Identify the target field to be calculated.",
+      "Determine the mathematical formula or logic involved.",
+      "Identify the prerequisite fields (dependencies) required for the calculation.",
+      "Verify the availability of dependencies in the process flow."
+    ],
+    "input_vars": [],
+    "output_var": "Dependency-Based Calculation",
+    "example": {
+      "example_problem": "如何计算计划到车时间？",
+      "solution_steps": [
+        "Identify the formula: planArriveTime = planDepartTime + 路由导航时间 + 装车时间.",
+        "Recognize the dependency on 'planDepartTime' (计划发车时间).",
+        "Confirm that '计划发车时间' must be calculated before '计划到车时间'."
+      ],
+      "final_answer": "计划到车时间依赖计划发车时间，计算公式为：planArriveTime = planDepartTime + 路由导航时间 + 装车时间。"
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_d8217a",
+    "template_name": "Feature-Based Rule Matching",
+    "description": "Determining a state or category based on the presence or absence of specific features or codes within a data field.",
+    "target_source": "",
+    "reason_flow": [
+      "Identify the data field or attribute to be inspected.",
+      "Define the specific feature, code, or value to search for.",
+      "Establish the mapping rule: presence maps to one state, absence maps to another.",
+      "Apply the rule to the input data to derive the result."
+    ],
+    "input_vars": [],
+    "output_var": "Feature-Based Rule Matching",
+    "example": {
+      "example_problem": "在模式A下，如何根据线路功能编码判断装卸方式？",
+      "solution_steps": [
+        "获取当前路由的线路功能编码字符串。",
+        "检查字符串中是否包含特定标识\"16\"。",
+        "若包含\"16\"，判定为笼装；若不包含，判定为散装。"
+      ],
+      "final_answer": "若线路功能编码包含\"16\"则为笼装，否则为散装。"
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_667fbe",
+    "template_name": "Hierarchical Fallback Strategy",
+    "description": "A decision-making process that checks conditions in a specific priority order, moving to the next level if the current condition is not met.",
+    "target_source": "",
+    "reason_flow": [
+      "Identify the primary source of configuration or data.",
+      "Define the hierarchy of data sources or rules (e.g., Local Config > Global Config > Default).",
+      "Check the highest priority source; if valid, return result.",
+      "If the highest priority source is invalid or missing, proceed to the next source.",
+      "Repeat until a valid result is found or the default is reached."
+    ],
+    "input_vars": [],
+    "output_var": "Hierarchical Fallback Strategy",
+    "example": {
+      "example_problem": "在模式B下，如果节点装卸配置缺失，应如何处理？",
+      "solution_steps": [
+        "首先尝试查找节点装卸配置。",
+        "若节点装卸配置无匹配项，触发兜底策略。",
+        "执行线路功能判断逻辑作为备选方案。",
+        "若仍无法判断，应用默认值（笼装）。"
+      ],
+      "final_answer": "优先使用节点装卸配置，若无匹配则兜底使用线路功能判断，最后默认为笼装。"
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_91db01",
+    "template_name": "Logic Node Localization",
+    "description": "Locating the specific code logic or functional node responsible for the target operation.",
+    "target_source": "",
+    "reason_flow": [
+      "Scan the system architecture or codebase for keywords related to the target operation (e.g., 'exclude', 'mark', 'filter').",
+      "Identify the specific function, method, or step label where the operation is implemented."
+    ],
+    "input_vars": [],
+    "output_var": "Logic Node Localization",
+    "example": {
+      "example_problem": "Where is the logic for marking excluded requirements located?",
+      "solution_steps": "Search for logic nodes labeled with 'mark excluded requirements' or similar functionality within the scheduling module.",
+      "final_answer": "The logic is located in Step 4.6 '标记需要剔除的需求'."
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_f55e42",
+    "template_name": "Constraint Analysis",
+    "description": "Analyzing validation rules and parameter checks to understand data boundaries and legal states.",
+    "target_source": "",
+    "reason_flow": [
+      "Examine the parameter validation or input checking sections.",
+      "Extract the specific conditions, enums, or flags that define valid versus invalid or special-case data."
+    ],
+    "input_vars": [],
+    "output_var": "Constraint Analysis",
+    "example": {
+      "example_problem": "What are the data legality requirements for the requirements data?",
+      "solution_steps": "Check the parameter validation logic (Step 4.2) to see which attributes or types are checked.",
+      "final_answer": "The validation logic checks for attributes like needHandle and isChgTaskLoadUnload, along with specific vehicle use types."
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_4bbbc6",
+    "template_name": "Business Semantics Interpretation",
+    "description": "Translating technical logic and flags into meaningful business rules and conditions.",
+    "target_source": "",
+    "reason_flow": [
+      "Map technical flags or markers (e.g., boolean values, type codes) to their business meanings.",
+      "Formulate the complete business rule by combining the trigger conditions with the resulting action."
+    ],
+    "input_vars": [],
+    "output_var": "Business Semantics Interpretation",
+    "example": {
+      "example_problem": "What is the business meaning of the exclusion marker?",
+      "solution_steps": "Interpret the combination of flags (needHandle=true, isChgTaskLoadUnload=false) and the trigger (VEHICLE_USE_TYPE_VIRTUAL) in the context of the scheduling workflow.",
+      "final_answer": "The markers indicate that requirements associated with static plans (triggered by virtual vehicle use types) must be excluded from dynamic scheduling calculations."
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_50182f",
+    "template_name": "Component Definition Extraction",
+    "description": "Extracting the fundamental purpose and responsibilities of a system component from documentation or code comments.",
+    "target_source": "",
+    "reason_flow": [
+      "Locate the documentation or definition section for the target component.",
+      "Extract key statements describing its primary functions.",
+      "Summarize the core responsibilities in a concise statement."
+    ],
+    "input_vars": [],
+    "output_var": "Component Definition Extraction",
+    "example": {
+      "example_problem": "What is the core responsibility of the Context Validation Module?",
+      "solution_steps": "1. Access the module's overview section. 2. Identify that it handles data legality checks and time completion. 3. Summarize that it ensures input data integrity.",
+      "final_answer": "The core responsibility is to validate input data legality and complete necessary time parameters."
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_408dcd",
+    "template_name": "Workflow Positioning",
+    "description": "Determining where a specific component fits within the sequence of a larger process.",
+    "target_source": "",
+    "reason_flow": [
+      "Examine the overall system flow diagram or process description.",
+      "Identify the predecessor and successor steps of the target component.",
+      "Define the component's specific stage (e.g., initialization, execution, finalization)."
+    ],
+    "input_vars": [],
+    "output_var": "Workflow Positioning",
+    "example": {
+      "example_problem": "Where is the Context Validation Module located in the scheduling process?",
+      "solution_steps": "1. Review the scheduling flow steps. 2. Observe that this module runs before the main scheduling logic. 3. Conclude it is the first step.",
+      "final_answer": "It is the first step in the overall scheduling process."
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_6c0dde",
+    "template_name": "Process Logic Analysis",
+    "description": "Breaking down the internal steps of a function to understand its detailed operations.",
+    "target_source": "",
+    "reason_flow": [
+      "Identify the main function or method entry point.",
+      "List the sequential operations performed within the function.",
+      "Map these operations to their outcomes (e.g., tagging, mapping, validating)."
+    ],
+    "input_vars": [],
+    "output_var": "Process Logic Analysis",
+    "example": {
+      "example_problem": "What specific operations are performed in the validateAndInit process?",
+      "solution_steps": "1. Inspect the validateAndInit function body. 2. List operations: legality check, time completion, loading method marking, tail car judgment. 3. Detail these operations.",
+      "final_answer": "The process includes validating data, completing times, marking loading methods, marking removal needs, judging tail cars, and building task-demand mappings."
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_4f7be7",
+    "template_name": "Data Lineage Tracing",
+    "description": "Identifying the output data structures of a source module and mapping them to the input requirements of target modules.",
+    "target_source": "",
+    "reason_flow": [
+      "Identify the specific output variables or objects generated by the source module.",
+      "Search for references to these variables in the broader system context.",
+      "Pinpoint the specific downstream modules that consume this data.",
+      "Determine the purpose of the data consumption in the target module."
+    ],
+    "input_vars": [],
+    "output_var": "Data Lineage Tracing",
+    "example": {
+      "example_problem": "How does the 'User Authentication' module's output affect the 'Dashboard' module?",
+      "solution_steps": [
+        "Identify the output of User Authentication: 'userSessionToken' and 'userPermissions'.",
+        "Trace 'userSessionToken' usage in the Dashboard module for state maintenance.",
+        "Trace 'userPermissions' usage in the Dashboard module for UI element rendering."
+      ],
+      "final_answer": "The 'User Authentication' module outputs 'userSessionToken' used by Dashboard for session management and 'userPermissions' used to control the visibility of UI elements."
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_991b5a",
+    "template_name": "Configuration Lookup",
+    "description": "Locating the specific configuration parameter or switch that governs a system behavior.",
+    "target_source": "",
+    "reason_flow": [
+      "Identify the system component or service responsible for the behavior.",
+      "Search for configuration files or constants related to the specific feature.",
+      "Verify the configuration name and its function."
+    ],
+    "input_vars": [],
+    "output_var": "Configuration Lookup",
+    "example": {
+      "example_problem": "Which configuration controls the resource acquisition mode?",
+      "solution_steps": [
+        "Examine the DuccService class.",
+        "Locate the boolean parameter named 'getUseAccurateResource'.",
+        "Confirm this parameter toggles between normal and precise modes."
+      ],
+      "final_answer": "DuccService的getUseAccurateResource配置项."
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_bf7acf",
+    "template_name": "Logic Extraction",
+    "description": "Analyzing code or specifications to extract the core processing logic of a specific mode.",
+    "target_source": "",
+    "reason_flow": [
+      "Locate the entry point for the specific mode.",
+      "Trace the data flow and processing steps.",
+      "Summarize the core algorithm or data structure used."
+    ],
+    "input_vars": [],
+    "output_var": "Logic Extraction",
+    "example": {
+      "example_problem": "How does the normal resource acquisition mode process nodes?",
+      "solution_steps": [
+        "Inspect the logic triggered when the mode is set to 'normal'.",
+        "Observe the handling of start and end nodes.",
+        "Identify that they are aggregated into two large collections."
+      ],
+      "final_answer": "It aggregates all start nodes and end nodes into two large sets for batch querying."
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_7da8a0",
+    "template_name": "Scenario-based Rule Extraction",
+    "description": "Isolating and determining the specific processing rules for a single entity type within a defined operational context.",
+    "target_source": "",
+    "reason_flow": [
+      "Define the specific entity type and the operational scenario.",
+      "Locate the relevant logic or documentation for the specified context.",
+      "Extract the specific processing rule or behavior."
+    ],
+    "input_vars": [],
+    "output_var": "Scenario-based Rule Extraction",
+    "example": {
+      "example_problem": "What is the storage logic for self-operated resources in a forward demand scenario?",
+      "solution_steps": [
+        "Identify 'Self-operated resources' as the entity and 'Forward demand' as the scenario.",
+        "Retrieve the storage logic defined for this specific combination.",
+        "Determine that the logic is to store in the mapping table by vehicle number."
+      ],
+      "final_answer": "In the forward demand scenario, self-operated resources are stored in the mapping table by vehicle number."
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_50c526",
+    "template_name": "Multi-dimensional Contrast",
+    "description": "Comparing two distinct entities across multiple dimensions to summarize their differences.",
+    "target_source": "",
+    "reason_flow": [
+      "List the behaviors of Entity A across all dimensions.",
+      "List the behaviors of Entity B across all dimensions.",
+      "Perform a direct comparison to identify divergences.",
+      "Summarize the key differences."
+    ],
+    "input_vars": [],
+    "output_var": "Multi-dimensional Contrast",
+    "example": {
+      "example_problem": "Compare the storage methods of self-operated resources versus third-party resources.",
+      "solution_steps": [
+        "Identify that self-operated resources use 'vehicle number' for storage.",
+        "Identify that third-party resources use 'line code' for storage.",
+        "Contrast the two methods.",
+        "Conclude that the storage keys differ between the two resource types."
+      ],
+      "final_answer": "Self-operated resources are stored by vehicle number, whereas third-party resources are stored by line code."
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_76cc59",
+    "template_name": "Pending Item Extraction",
+    "description": "The process of identifying and retrieving items that are awaiting processing or matching from a larger pool.",
+    "target_source": "",
+    "reason_flow": [
+      "Locate the source data structure containing pending items.",
+      "Identify the specific subset or list to be processed (e.g., considerTaskList).",
+      "Extract this subset for further processing."
+    ],
+    "input_vars": [],
+    "output_var": "Pending Item Extraction",
+    "example": {
+      "example_problem": "在资源转换开始时，如何确定需要处理的任务范围？",
+      "solution_steps": "Step 1: 定位待匹配任务列表。\nStep 2: 提取其中的considerTaskList作为处理对象。",
+      "final_answer": "通过从待匹配任务中提取considerTaskList来确定需要处理的任务范围。"
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_34a586",
+    "template_name": "Exclusion Rule Application",
+    "description": "Applying specific logic to remove items that meet certain exclusion criteria, such as being already allocated or invalid.",
+    "target_source": "",
+    "reason_flow": [
+      "Identify the criteria for exclusion (e.g., already allocated resources).",
+      "Locate the adapter or component responsible for filtering.",
+      "Apply the filter to remove excluded items from the processing list."
+    ],
+    "input_vars": [],
+    "output_var": "Exclusion Rule Application",
+    "example": {
+      "example_problem": "如何防止已分配的资源被重复使用？",
+      "solution_steps": "Step 1: 确认已分配给待执行任务的资源需要剔除。\nStep 2: 使用TransResourceAdapter进行过滤。",
+      "final_answer": "通过TransResourceAdapter剔除已分配给待执行任务的资源，防止重复使用。"
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_9a722e",
+    "template_name": "Validity Verification",
+    "description": "Checking specific attributes or conditions of items to determine if they should be retained in the final result set.",
+    "target_source": "",
+    "reason_flow": [
+      "Identify the critical attribute required for validity (e.g., location information).",
+      "Perform a check on each item for the presence/validity of this attribute.",
+      "Retain items passing the check and discard those failing it."
+    ],
+    "input_vars": [],
+    "output_var": "Validity Verification",
+    "example": {
+      "example_problem": "资源转换中如何判断一个资源是否有效？",
+      "solution_steps": "Step 1: 确定有效性校验条件为currentLocation非空。\nStep 2: 检查资源的currentLocation属性。\nStep 3: 保留有位置信息的资源，丢弃无位置信息的资源。",
+      "final_answer": "检查资源的currentLocation是否非空，有位置信息的资源被视为有效并加入结果列表，无位置信息的资源被丢弃。"
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_2fea37",
+    "template_name": "分类规则提取",
+    "description": "从代码或逻辑中提取用于区分不同对象类型的判定规则和关键字段。",
+    "target_source": "",
+    "reason_flow": [
+      "识别用于分类的源数据或属性字段",
+      "确定分类的判断条件（如枚举值、范围、逻辑表达式）",
+      "列出所有可能的分类结果及其判定依据"
+    ],
+    "input_vars": [],
+    "output_var": "用于区分不同对象类型的判定规则和关键字段",
+    "example": {
+      "example_problem": "系统是如何判定一个需求属于传站需求的？",
+      "solution_steps": [
+        "查找需求实体定义，定位vehicleUseType字段",
+        "查找分类逻辑，确定vehicleUseType=44为传站需求的判定条件"
+      ],
+      "final_answer": "系统根据需求属性vehicleUseType进行判定，当vehicleUseType值为44时，该需求被归类为传站需求。"
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_7a3e56",
+    "template_name": "分支处理逻辑追踪",
+    "description": "追踪特定类型的对象在系统中的后续处理路径和业务逻辑。",
+    "target_source": "",
+    "reason_flow": [
+      "确定特定类型的对象集合",
+      "追踪该类对象在流程中的路由方向",
+      "分析该路径下的具体业务操作或生成的任务类型"
+    ],
+    "input_vars": [],
+    "output_var": "分支处理逻辑追踪",
+    "example": {
+      "example_problem": "非传站需求在系统中是如何被处理的？",
+      "solution_steps": [
+        "筛选出非传站类型的需求",
+        "追踪该类需求的处理函数，发现其不进入常规装箱流程",
+        "分析具体逻辑，确认生成人工串点或单独直发任务"
+      ],
+      "final_answer": "非传站需求不进入装箱流程，而是根据具体情况生成人工串点任务或单独直发任务。"
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_b228e5",
+    "template_name": "Categorical Classification",
+    "description": "Identifying the dimensions and criteria used to classify a specific type of data or object into distinct groups.",
+    "target_source": "",
+    "reason_flow": [
+      "Identify the object or data type to be classified.",
+      "Locate the classification rules or dimensions.",
+      "List the specific categories or groups derived from these dimensions.",
+      "Confirm the complete set of classification combinations."
+    ],
+    "input_vars": [],
+    "output_var": "Categorical Classification",
+    "example": {
+      "example_problem": "传站需求是如何进行分类的？",
+      "solution_steps": "Step 1: 确认分类对象为传站需求。\nStep 2: 查找分类维度，确定为容器类型和运输方向。\nStep 3: 列出维度选项：容器类型(大笼/小笼)，运输方向(正向/逆向)。\nStep 4: 组合维度得出4组分类。",
+      "final_answer": "传站需求按容器类型(大笼/小笼)和运输方向(正向/逆向)分为4组。"
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_f983b5",
+    "template_name": "Process Flow Extraction",
+    "description": "Extracting and describing the sequential steps or stages of a specific operational process.",
+    "target_source": "",
+    "reason_flow": [
+      "Identify the specific process name or ID.",
+      "Locate the core process definition or flowchart.",
+      "Extract the main stages or steps in chronological order.",
+      "Summarize the transformation that occurs at each stage."
+    ],
+    "input_vars": [],
+    "output_var": "Process Flow Extraction",
+    "example": {
+      "example_problem": "网格分组的核心流程包含哪些步骤？",
+      "solution_steps": "Step 1: 定位到网格分组核心流程章节。\nStep 2: 识别流程的主要阶段。\nStep 3: 提取关键步骤：跨网格分析、网格内处理、跨网格合并。",
+      "final_answer": "网格分组核心流程包含跨网格分析、网格内处理和跨网格合并三个步骤。"
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_83fa27",
+    "template_name": "Strategy Logic Definition",
+    "description": "Defining the logic, rules, or algorithms applied by a specific strategy to achieve an operational goal.",
+    "target_source": "",
+    "reason_flow": [
+      "Identify the strategy name and its objective.",
+      "Locate the strategy definition section.",
+      "Extract the input requirements and output results.",
+      "Describe the core logic or algorithm used to transform input to output."
+    ],
+    "input_vars": [],
+    "output_var": "Strategy Logic Definition",
+    "example": {
+      "example_problem": "装箱策略的处理逻辑是什么？",
+      "solution_steps": "Step 1: 确认目标为装箱策略。\nStep 2: 查找该策略的输入（分组后的需求）和输出（TransBox）。\nStep 3: 描述处理逻辑，即如何将需求装入指定的容器。",
+      "final_answer": "装箱策略负责将分组后的传站需求装入TransBox容器中。"
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_e0554c",
+    "template_name": "Condition-Based Identification Logic",
+    "description": "A reasoning pattern focused on determining the specific criteria, attributes, or flags used to recognize or classify a particular system state or entity.",
+    "target_source": "",
+    "reason_flow": [
+      "Locate the analysis or identification phase within the process flow.",
+      "Extract the specific attributes or variables involved in the decision.",
+      "Define the logical conditions (e.g., AND/OR logic) required for the entity to be classified as the target type."
+    ],
+    "input_vars": [],
+    "output_var": "Condition-Based Identification Logic",
+    "example": {
+      "example_problem": "如何判断一个需求是否属于跨网格需求？",
+      "solution_steps": [
+        "查阅网格分组核心流程中的分析逻辑步骤。",
+        "提取判断条件：检查需求是否涉及多个网格。",
+        "提取属性约束：检查操作类型是否为'仅上货'或'可上下货'。"
+      ],
+      "final_answer": "通过判断需求是否涉及多个网格，且操作类型为'仅上货'或'可上下货'来识别。"
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_cc4a94",
+    "template_name": "System Constraint Analysis",
+    "description": "A reasoning pattern aimed at identifying hard constraints, prohibitions, or specific rules that limit the behavior of system components.",
+    "target_source": "",
+    "reason_flow": [
+      "Identify the relevant component or entity subject to constraints.",
+      "Search for constraint definitions within the process steps.",
+      "Formulate the constraint as a clear rule (e.g., 'Entity X is not allowed to perform Action Y')."
+    ],
+    "input_vars": [],
+    "output_var": "System Constraint Analysis",
+    "example": {
+      "example_problem": "大笼在跨网格调度中有什么限制？",
+      "solution_steps": [
+        "定位到大笼跨网格调度的约束查找步骤。",
+        "分析约束内容：检查是否允许跨网格操作。",
+        "确认限制规则。"
+      ],
+      "final_answer": "大笼不允许跨网格调度。"
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_56fc9b",
+    "template_name": "Functional Processing Mechanism",
+    "description": "A reasoning pattern focused on identifying the specific algorithms, functions, or methods used to execute a business process or resolve a state.",
+    "target_source": "",
+    "reason_flow": [
+      "Locate the processing or execution phase of the workflow.",
+      "Identify the specific function name or algorithm responsible for handling the target entity.",
+      "Describe the action performed by the mechanism (e.g., merging, splitting, calculating)."
+    ],
+    "input_vars": [],
+    "output_var": "Functional Processing Mechanism",
+    "example": {
+      "example_problem": "跨网格需求识别后是如何被处理的？",
+      "solution_steps": [
+        "查找跨网格需求的合并处理步骤。",
+        "定位具体的处理函数。",
+        "确认处理逻辑为合并操作。"
+      ],
+      "final_answer": "跨网格需求通过processCrossNetworkMerging()函数进行合并处理。"
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_b066c0",
+    "template_name": "Workflow Position Localization",
+    "description": "Determining the sequential order and logical placement of a component within a process flow.",
+    "target_source": "",
+    "reason_flow": [
+      "Scan the system architecture or process documentation.",
+      "Identify the predecessor and successor steps of the target module.",
+      "Define the module's specific step number or phase name."
+    ],
+    "input_vars": [],
+    "output_var": "Workflow Position Localization",
+    "example": {
+      "example_problem": "What is the position of the 'Data Validation' module in the ETL pipeline?",
+      "solution_steps": "1. Review ETL pipeline stages. 2. Identify that Data Validation occurs after Extraction and before Transformation. 3. Assign position as the second stage.",
+      "final_answer": "The Data Validation module is the second step in the ETL pipeline, situated between Extraction and Transformation."
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_407179",
+    "template_name": "Output Structure Identification",
+    "description": "Identifying the specific data structures, object types, and content produced by a system module.",
+    "target_source": "",
+    "reason_flow": [
+      "Examine the interface or API definition of the target module.",
+      "List the fields and data types contained in the output object.",
+      "Note the purpose of the output data for downstream consumers."
+    ],
+    "input_vars": [],
+    "output_var": "Output Structure Identification",
+    "example": {
+      "example_problem": "What is the output structure of the 'User Authentication' module?",
+      "solution_steps": "1. Check the return type of the authentication function. 2. Identify the 'AuthToken' object containing 'access_token', 'refresh_token', and 'expires_in'. 3. Confirm this token is used for subsequent authorized requests.",
+      "final_answer": "The output is an AuthToken object containing access_token, refresh_token, and expires_in fields, used for maintaining user session."
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_67151e",
+    "template_name": "Workflow Sequence Extraction",
+    "description": "Extracting the ordered list of operations or checks that constitute a specific business process.",
+    "target_source": "",
+    "reason_flow": [
+      "Locate the definition of the target process.",
+      "List the operations in their order of execution.",
+      "Identify any intermediate states or checks."
+    ],
+    "input_vars": [],
+    "output_var": "Workflow Sequence Extraction",
+    "example": {
+      "example_problem": "What are the sequential steps for processing a normal box before a decision is made?",
+      "solution_steps": [
+        "Access the 'processNormalBoxes' function definition.",
+        "Identify the first check: Tail car judgment.",
+        "Identify the second check: Redundant box judgment."
+      ],
+      "final_answer": "The sequence involves tail car judgment followed by redundant box judgment."
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_092f08",
+    "template_name": "Decision Logic Identification",
+    "description": "Determining the specific criteria or boolean conditions that lead to different branches in a workflow.",
+    "target_source": "",
+    "reason_flow": [
+      "Identify the decision node where the workflow diverges.",
+      "Extract the logical condition associated with each branch.",
+      "Map the conditions to their corresponding outcomes."
+    ],
+    "input_vars": [],
+    "output_var": "Decision Logic Identification",
+    "example": {
+      "example_problem": "Under what condition does a box enter the cross-grid scheduling process?",
+      "solution_steps": [
+        "Analyze the logic following the initial checks.",
+        "Identify the condition: 'Does not meet cage starting conditions AND is not a tail car'.",
+        "Confirm the resulting action: 'Enter cross-grid scheduling'."
+      ],
+      "final_answer": "A box enters cross-grid scheduling if it does not meet cage starting conditions and is not a tail car."
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_d2927e",
+    "template_name": "Feature Extraction",
+    "description": "Extracting specific attributes, rules, or behaviors of a single entity or process from a knowledge base.",
+    "target_source": "",
+    "reason_flow": [
+      "Identify the specific entity or process name.",
+      "Query the knowledge source for details regarding the entity.",
+      "List the key features, constraints, or operational steps found."
+    ],
+    "input_vars": [],
+    "output_var": "Feature Extraction",
+    "example": {
+      "example_problem": "What are the specific processing steps for reverse boxes?",
+      "solution_steps": [
+        "Identify the process: processReverseBoxes.",
+        "Retrieve the workflow details for reverse box processing.",
+        "List the specific logic: check if it is a tail car or if it is timed out."
+      ],
+      "final_answer": "The reverse box processing involves checking if the current task is a tail car or if it has exceeded the time limit."
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_0eab93",
+    "template_name": "Criteria Comparison",
+    "description": "Comparing two entities based on a specific set of criteria or dimensions to determine their relative capabilities or constraints.",
+    "target_source": "",
+    "reason_flow": [
+      "Select a specific dimension for comparison (e.g., scheduling support, threshold logic).",
+      "Determine the status or value for Entity A.",
+      "Determine the status or value for Entity B.",
+      "State the contrast between the two entities clearly."
+    ],
+    "input_vars": [],
+    "output_var": "Criteria Comparison",
+    "example": {
+      "example_problem": "How do forward and reverse demands differ in terms of cross-grid scheduling?",
+      "solution_steps": [
+        "Check cross-grid scheduling support for forward demand: Supported.",
+        "Check cross-grid scheduling support for reverse demand: Not supported.",
+        "Conclude the difference."
+      ],
+      "final_answer": "Forward demand supports cross-grid scheduling, whereas reverse demand does not."
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_f2e026",
+    "template_name": "Parameter Value Retrieval",
+    "description": "Extracting specific numerical thresholds or configuration values for a given system entity.",
+    "target_source": "",
+    "reason_flow": [
+      "Identify the target entity and the specific parameter to be queried.",
+      "Access the relevant configuration data source or lookup table.",
+      "Extract the specific value assigned to the parameter for that entity."
+    ],
+    "input_vars": [],
+    "output_var": "Parameter Value Retrieval",
+    "example": {
+      "example_problem": "What is the default grouping threshold for the 'Large Cage' configuration?",
+      "solution_steps": [
+        "Access the grouping threshold configuration table.",
+        "Locate the entry for 'Large Cage'.",
+        "Retrieve the threshold value associated with this entry."
+      ],
+      "final_answer": "The default grouping threshold for 'Large Cage' is 9."
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_c6c3da",
+    "template_name": "Functional Capability Verification",
+    "description": "Determining whether a specific feature or capability is supported for a particular entity.",
+    "target_source": "",
+    "reason_flow": [
+      "Identify the entity and the specific functional capability in question.",
+      "Check the system rules or attribute settings for that entity.",
+      "Determine the support status (supported/unsupported) based on the configuration."
+    ],
+    "input_vars": [],
+    "output_var": "Functional Capability Verification",
+    "example": {
+      "example_problem": "Does the 'Small Cage' configuration support cross-grid scheduling?",
+      "solution_steps": [
+        "Review the scheduling rules for 'Small Cage'.",
+        "Check the attribute for cross-grid support.",
+        "Confirm the capability status."
+      ],
+      "final_answer": "Yes, 'Small Cage' supports cross-grid scheduling."
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_af94cf",
+    "template_name": "Interface Data Flow Analysis",
+    "description": "Identifying the specific data structures or signals that enter and exit a module.",
+    "target_source": "",
+    "reason_flow": [
+      "Analyze the upstream dependencies to define the input data format/source.",
+      "Analyze the downstream consumers to define the output data format/destination.",
+      "Verify the transformation applied to the input to produce the output."
+    ],
+    "input_vars": [],
+    "output_var": "Interface Data Flow Analysis",
+    "example": {
+      "example_problem": "What are the inputs and outputs of the 'Parser' module in a compiler?",
+      "solution_steps": [
+        "Identify input comes from the Lexical Analyzer (Lexer).",
+        "Identify output goes to the Semantic Analyzer.",
+        "Define input as 'Token Stream' and output as 'Parse Tree' or 'Abstract Syntax Tree (AST)'."
+      ],
+      "final_answer": "The Parser module takes a Token Stream as input from the Lexer and outputs an Abstract Syntax Tree (AST) for the Semantic Analyzer."
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_31a486",
+    "template_name": "Code Process Localization",
+    "description": "Locating the relevant code segment or process flow that handles the specific functionality in question.",
+    "target_source": "",
+    "reason_flow": [
+      "Analyze the problem statement to identify keywords related to system functions.",
+      "Search the codebase or documentation for high-level logic or classification processes.",
+      "Pinpoint the specific function or workflow step where the relevant logic resides."
+    ],
+    "input_vars": [],
+    "output_var": "Code Process Localization",
+    "example": {
+      "example_problem": "Where is the logic for task classification located in the system?",
+      "solution_steps": [
+        "Search for keywords 'Task Classification' or 'allocateMixed'.",
+        "Identify the main entry point for resource allocation.",
+        "Locate the specific step '4.2 任务分类逻辑' within the flow."
+      ],
+      "final_answer": "The logic is located in the '4.2 任务分类逻辑' section of the allocation process."
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_60e035",
+    "template_name": "Conditional Branch Analysis",
+    "description": "Analyzing specific conditional statements to determine the criteria for a specific outcome.",
+    "target_source": "",
+    "reason_flow": [
+      "Identify the target outcome (e.g., 'resource cannot be changed').",
+      "Examine the conditional branches (if/else statements) in the located code segment.",
+      "Extract the specific conditions that lead to the target outcome."
+    ],
+    "input_vars": [],
+    "output_var": "Conditional Branch Analysis",
+    "example": {
+      "example_problem": "What are the specific conditions that trigger the 'resource cannot be changed' status?",
+      "solution_steps": [
+        "Look into the 'allocateMixed' main process.",
+        "Identify branches leading to 'tailCarTaskList' or 'matchedResourceNeedList'.",
+        "Extract conditions: isStaticTaskHasTJ, isAvoidMessage=false, isChgResource=false."
+      ],
+      "final_answer": "The conditions are: isStaticTaskHasTJ is true, isAvoidMessage is false, or isChgResource is false."
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_622e55",
+    "template_name": "Variable Semantic Interpretation",
+    "description": "Determining the business meaning and calculation logic of specific variables or flags used in the code.",
+    "target_source": "",
+    "reason_flow": [
+      "Identify cryptic or domain-specific variable names.",
+      "Trace the definition or assignment of these variables.",
+      "Translate the technical definition into business logic or operational scenarios."
+    ],
+    "input_vars": [],
+    "output_var": "Variable Semantic Interpretation",
+    "example": {
+      "example_problem": "What does the variable 'isAvoidMessage' imply in the context of the task?",
+      "solution_steps": [
+        "Locate the definition of 'isAvoidMessage'.",
+        "Analyze the logic that sets this flag to false.",
+        "Translate the technical conditions (driver scanned, sealed, started, distance) into business meaning."
+      ],
+      "final_answer": "'isAvoidMessage' indicates whether the tail car task is operable; false means the driver has already scanned the cage, sealed the vehicle, or started the trip and is close."
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_680ff3",
+    "template_name": "Process Context Localization",
+    "description": "Locating the specific step or node within a broader workflow or algorithm to establish context for detailed analysis.",
+    "target_source": "",
+    "reason_flow": [
+      "Identify the main process or algorithm name mentioned in the query.",
+      "Scan the high-level flow steps to find where the target operation is invoked.",
+      "Note the step number or node ID for reference."
+    ],
+    "input_vars": [],
+    "output_var": "Process Context Localization",
+    "example": {
+      "example_problem": "在 allocateMixed 主流程中，哪一步执行资源-任务可行性检查？",
+      "solution_steps": "Step 1: 定位 allocateMixed 主流程章节。Step 2: 遍历步骤列表，找到包含'可行性检查'关键字的步骤。Step 3: 确认位置为 Step 5。",
+      "final_answer": "在 allocateMixed 主流程的 Step 5 执行资源-任务可行性检查。"
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_f4b90b",
+    "template_name": "Constraint Rule Extraction",
+    "description": "Extracting a comprehensive list of constraint types, validation rules, and their specific parameters or exceptions from a technical specification.",
+    "target_source": "",
+    "reason_flow": [
+      "Identify the specific constraint or rule section header.",
+      "Enumerate each distinct constraint type listed.",
+      "For each type, extract the core logic (conditions and checks).",
+      "Identify and extract any special cases, exceptions, or thresholds associated with each type."
+    ],
+    "input_vars": [],
+    "output_var": "Constraint Rule Extraction",
+    "example": {
+      "example_problem": "距离约束的具体检查标准和特殊处理是什么？",
+      "solution_steps": "Step 1: 定位到'资源-任务可行性约束检查'章节。Step 2: 找到'距离约束'行。Step 3: 提取标准：资源位置与任务起点距离≤2KM。Step 4: 提取特殊情况：举手司机可放宽到3KM。",
+      "final_answer": "距离约束标准为资源位置与任务起点距离≤2KM，特殊情况是举手司机可放宽到3KM。"
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_ce892e",
+    "template_name": "Entity Source Identification",
+    "description": "Determining the origin, data source, or input module for a specific entity within a system.",
+    "target_source": "",
+    "reason_flow": [
+      "Identify the specific entity or resource type.",
+      "Locate the data structure, map, or module responsible for providing this entity.",
+      "Verify the recall or input mechanism associated with the source."
+    ],
+    "input_vars": [],
+    "output_var": "Entity Source Identification",
+    "example": {
+      "example_problem": "Where do the self-operated resources originate from in the system?",
+      "solution_steps": [
+        "Locate the section describing self-operated resources.",
+        "Identify the data map 'taskVehicleResourceInfoMap'.",
+        "Confirm the source is 'Module 2 recall'."
+      ],
+      "final_answer": "Self-operated resources originate from taskVehicleResourceInfoMap (Module 2 recall)."
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_8e48aa",
+    "template_name": "Process Mechanism Analysis",
+    "description": "Identifying the specific algorithm, method, or logic applied to process a resource or entity.",
+    "target_source": "",
+    "reason_flow": [
+      "Identify the entity or resource to be processed.",
+      "Search for the specific algorithm or function name associated with the processing step.",
+      "Describe the core logic of the method (e.g., auction, filling, matching)."
+    ],
+    "input_vars": [],
+    "output_var": "Process Mechanism Analysis",
+    "example": {
+      "example_problem": "What matching method is used for third-party resources?",
+      "solution_steps": [
+        "Locate the processing logic for third-party resources.",
+        "Identify the functions 'fillCarrierInfo' or 'fillSFInfo'.",
+        "Determine the method is 'pre-filling'."
+      ],
+      "final_answer": "Third-party resources are processed through fillCarrierInfo/fillSFInfo pre-filling."
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_bc94c2",
+    "template_name": "Constraint and Priority Evaluation",
+    "description": "Analyzing the rules, constraints, and priority hierarchy applied to different entities during a process.",
+    "target_source": "",
+    "reason_flow": [
+      "Identify the entity and the context of the process.",
+      "Determine the level of constraint checking (full check vs. partial/exemption).",
+      "Determine the priority level relative to other entities (primary vs. supplementary)."
+    ],
+    "input_vars": [],
+    "output_var": "Constraint and Priority Evaluation",
+    "example": {
+      "example_problem": "How do constraints and priorities differ for self-operated resources?",
+      "solution_steps": [
+        "Check constraint logic for self-operated resources.",
+        "Confirm they undergo 'complete feasibility constraint checking'.",
+        "Check priority rules to find 'static plans prioritize self-operated resources'."
+      ],
+      "final_answer": "Self-operated resources undergo complete feasibility constraint checking and are prioritized in static plans."
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_ce1d51",
+    "template_name": "Context Localization",
+    "description": "Locating the specific module or function within the larger system architecture to understand its trigger point and hierarchical relationship.",
+    "target_source": "",
+    "reason_flow": [
+      "Identify the main entry point or primary workflow of the system.",
+      "Scan the main workflow steps to find references to the target process.",
+      "Record the specific step or condition that triggers the target process."
+    ],
+    "input_vars": [],
+    "output_var": "Context Localization",
+    "example": {
+      "example_problem": "Where is the static scheme matching process invoked in the main allocation flow?",
+      "solution_steps": [
+        "Access the main allocation flow documentation (allocateMixed).",
+        "Locate the step numbered 3.2 within the main flow.",
+        "Confirm that static scheme matching is invoked at this specific step."
+      ],
+      "final_answer": "The static scheme matching is invoked at Step 3.2 of the allocateMixed main flow."
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_92e4d8",
+    "template_name": "Output Definition Analysis",
+    "description": "Determining the structure, fields, and data types of the result returned by a specific process.",
+    "target_source": "",
+    "reason_flow": [
+      "Locate the return statement or output definition of the target process.",
+      "Identify the name of the result object or data structure.",
+      "List the constituent fields or components contained within the result object."
+    ],
+    "input_vars": [],
+    "output_var": "Output Definition Analysis",
+    "example": {
+      "example_problem": "What is the output structure of the static scheme matching process?",
+      "solution_steps": [
+        "Navigate to the return value section of the static matching documentation.",
+        "Identify the wrapper object name (StaticDispatchResult).",
+        "List the internal fields: staticMatchResult and remainingTasks."
+      ],
+      "final_answer": "The process returns a StaticDispatchResult object containing staticMatchResult (the matching result) and remainingTasks (tasks left to be matched)."
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_9fed45",
+    "template_name": "Strategy Pattern Enumeration",
+    "description": "Identifying all concrete implementation classes associated with a specific interface or abstract definition within a codebase.",
+    "target_source": "",
+    "reason_flow": [
+      "Locate the main interface or abstract class definition.",
+      "Search for classes that inherit or implement this interface.",
+      "List the names of all discovered concrete strategy classes."
+    ],
+    "input_vars": [],
+    "output_var": "Strategy Pattern Enumeration",
+    "example": {
+      "example_problem": "What are the concrete strategy classes available for the Auction Strategy interface?",
+      "solution_steps": [
+        "Examine the class diagram for the Auction Strategy component.",
+        "Identify subclasses: TaskDrivenAuctionStrategy, ResourceDrivenAuctionStrategy, TaskResourceAuctionStrategy."
+      ],
+      "final_answer": "TaskDrivenAuctionStrategy, ResourceDrivenAuctionStrategy, TaskResourceAuctionStrategy."
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_f8c798",
+    "template_name": "Scenario-Based Strategy Selection",
+    "description": "Determining the appropriate context or input conditions for using a specific algorithmic strategy.",
+    "target_source": "",
+    "reason_flow": [
+      "Analyze the core logic or constraints of the specific strategy.",
+      "Identify the input variables (e.g., number of tasks, number of resources).",
+      "Derive the condition (e.g., Task count < Resource count) that optimizes this strategy.",
+      "Formulate the scenario description."
+    ],
+    "input_vars": [],
+    "output_var": "Scenario-Based Strategy Selection",
+    "example": {
+      "example_problem": "When should the TaskDrivenAuctionStrategy be used?",
+      "solution_steps": [
+        "Analyze the algorithm complexity relative to input size.",
+        "Observe that performance is optimized when the number of tasks is less than the number of resources.",
+        "Document this as the applicable scenario."
+      ],
+      "final_answer": "It is suitable for scenarios where the number of tasks is less than the number of resources."
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_a278da",
+    "template_name": "服务接口定位子策略",
+    "description": "在复杂的代码库中，根据功能描述定位具体的服务类和方法签名。",
+    "target_source": "",
+    "reason_flow": [
+      "根据问题中的服务名称（如AuctionFacadeService）定位目标类",
+      "在类中查找符合业务描述的公共方法（入口方法）",
+      "确认方法的输入参数、返回类型及异常处理定义"
+    ],
+    "input_vars": [],
+    "output_var": "服务接口定位子策略",
+    "example": {
+      "example_problem": "定位AuctionFacadeService中处理资源分配的入口方法。",
+      "solution_steps": [
+        "在代码库中搜索AuctionFacadeService类",
+        "查找公开的（public）核心业务方法，识别出assignResourcesToTasks",
+        "确认其参数列表（任务列表、资源列表等）和返回类型"
+      ],
+      "final_answer": "定位到入口方法为 assignResourcesToTasks，位于 AuctionFacadeService 类中。"
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_ac4386",
+    "template_name": "核心调用链追踪子策略",
+    "description": "分析方法内部的主要执行步骤，忽略次要细节，构建清晰的执行骨架。",
+    "target_source": "",
+    "reason_flow": [
+      "阅读方法体，识别顺序执行的代码块或关键方法调用",
+      "归纳每个代码块的功能（如校验、拷贝、执行、清理）",
+      "按执行顺序排列这些步骤，形成核心流程图"
+    ],
+    "input_vars": [],
+    "output_var": "核心调用链追踪子策略",
+    "example": {
+      "example_problem": "分析assignResourcesToTasks方法的核心执行步骤。",
+      "solution_steps": [
+        "分析代码结构，识别出前置检查（参数校验）",
+        "识别数据准备阶段（深拷贝任务对象）",
+        "识别核心算法调用（执行拍卖算法）",
+        "识别后置处理（结果处理、未分配任务处理、指标记录）"
+      ],
+      "final_answer": "核心步骤包括：参数校验 -> 深拷贝任务 -> 执行拍卖算法 -> 结果处理 -> 记录指标。"
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_e1da13",
+    "template_name": "数据处理规则分析子策略",
+    "description": "深入分析特定步骤中对数据的复杂处理逻辑，如排序、分组、过滤等。",
+    "target_source": "",
+    "reason_flow": [
+      "定位数据处理的具体代码段",
+      "识别数据处理的结构（如分组依据、排序字段）",
+      "解析具体的规则细节（如升序/降序、取值策略）",
+      "用结构化的语言描述处理逻辑"
+    ],
+    "input_vars": [],
+    "output_var": "数据处理规则分析子策略",
+    "example": {
+      "example_problem": "分析分配结果的处理逻辑和排序规则。",
+      "solution_steps": [
+        "定位结果处理代码块，发现使用了分组逻辑（按resourceId）",
+        "分析组内排序逻辑：algoPlanResultList降序、directOrChain降序、latestDispatchTime升序",
+        "分析取值逻辑：每组取排序后的第一个元素"
+      ],
+      "final_answer": "处理逻辑为：按resourceId分组，组内按algoPlanResultList降序、directOrChain降序、latestDispatchTime升序排序，最后每组取第一个元素。"
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_06d004",
+    "template_name": "Component Enumeration",
+    "description": "Identifying and listing the key entities or classes within a defined scope.",
+    "target_source": "",
+    "reason_flow": [
+      "Scan the source text for lists, tables, or sections detailing class names or component types.",
+      "Filter the entities to include only those relevant to the specific module asked.",
+      "Compile a comprehensive list of the identified components."
+    ],
+    "input_vars": [],
+    "output_var": "Component Enumeration",
+    "example": {
+      "example_problem": "拍卖算法模块包含哪些核心类？",
+      "solution_steps": [
+        "Locate section '2.2 核心类列表及职责'.",
+        "Extract class names: AuctionFacadeService, AuctionAlgorithm, AuctionStrategy, etc."
+      ],
+      "final_answer": "核心类包括：AuctionFacadeService、AuctionAlgorithm、AuctionStrategy接口、AbstractAuctionStrategy抽象类、三种策略实现类、AuctionStrategyFactory工厂类、BiPartiteMatcherStrategy工具类。"
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_af570c",
+    "template_name": "Responsibility Attribution",
+    "description": "Determining the specific function or role of a given component within the system.",
+    "target_source": "",
+    "reason_flow": [
+      "Locate the definition or description paragraph associated with the target component.",
+      "Extract keywords related to functionality, such as 'responsible for', 'handles', or 'manages'.",
+      "Summarize the specific duties assigned to the component."
+    ],
+    "input_vars": [],
+    "output_var": "Responsibility Attribution",
+    "example": {
+      "example_problem": "AuctionFacadeService 类的职责是什么？",
+      "solution_steps": [
+        "Search for 'AuctionFacadeService' in the core class list.",
+        "Read the associated description indicating it acts as an entry point."
+      ],
+      "final_answer": "AuctionFacadeService 是门面服务，负责作为拍卖流程的统一入口，协调各个内部服务的调用。"
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_9d8917",
+    "template_name": "算法收敛性机制分析",
+    "description": "专注于分析算法如何通过特定的数学条件或逻辑约束来保证收敛及解的质量。",
+    "target_source": "",
+    "reason_flow": [
+      "1. 确定算法的理论基础或来源（如特定学者或论文）。",
+      "2. 识别核心约束条件或终止准则（如互补松弛条件、误差阈值）。",
+      "3. 解释该条件如何引导迭代过程逼近最优解。"
+    ],
+    "input_vars": [],
+    "output_var": "算法收敛性机制分析",
+    "example": {
+      "example_problem": "拍卖算法是如何保证最终结果收敛到最优解的？",
+      "solution_steps": [
+        "识别算法参考来源为Bertsekas拍卖算法。",
+        "定位核心机制为ε-互补松弛条件（ε-CS）。",
+        "阐述该条件通过允许微小的误差（ε），在保持价格与价值差异的前提下，确保迭代过程最终稳定并收敛到近似最优解。"
+      ],
+      "final_answer": "核心是ε-互补松弛条件（ε-CS）保证收敛到近似最优解。"
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_ab5d53",
+    "template_name": "算法功能特性枚举",
+    "description": "用于系统性地梳理和列举算法的具体功能模式、策略规则及辅助机制。",
+    "target_source": "",
+    "reason_flow": [
+      "1. 划分算法支持的运行模式或操作维度。",
+      "2. 梳理核心策略逻辑，如优先级规则、组合策略等。",
+      "3. 列举保障机制，如迭代限制、状态检测等。"
+    ],
+    "input_vars": [],
+    "output_var": "算法功能特性枚举",
+    "example": {
+      "example_problem": "该拍卖算法包含哪些关键的功能特性？",
+      "solution_steps": [
+        "列举运行模式：支持任务驱动和资源驱动两种模式。",
+        "列举策略支持：支持任务-资源组合策略。",
+        "列举规则体系：内置竞价优先级体系（装载率>直发串点>往返优先>司机偏好）。",
+        "列举保障机制：收敛保障（最大迭代次数+分配方案稳定性检测+ε-CS校验）。"
+      ],
+      "final_answer": "关键特性包括：支持任务驱动和资源驱动两种模式、支持任务-资源组合策略、内置竞价优先级体系（装载率>直发串点>往返优先>司机偏好）、收敛保障（最大迭代次数+分配方案稳定性检测+ε-CS校验）。"
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_e1b07f",
+    "template_name": "模块定位与职责界定",
+    "description": "识别模块的边界、输入输出及其在系统中的角色。",
+    "target_source": "",
+    "reason_flow": [
+      "识别模块的名称及上下文环境。",
+      "定义模块的主要输入数据来源。",
+      "定义模块的主要输出或对系统的影响。",
+      "概括模块的核心业务目标。"
+    ],
+    "input_vars": [],
+    "output_var": "模块的边界、输入输出及其在系统中的角色。",
+    "example": {
+      "example_problem": "订单库存扣减模块在交易系统中的作用是什么？",
+      "solution_steps": "Step 1: 识别该模块位于交易下单流程之后。Step 2: 确认输入为订单信息。Step 3: 确认输出为库存扣减记录及操作结果。Step 4: 概括其职责为确保库存数据一致性。",
+      "final_answer": "订单库存扣减模块负责在交易下单流程中，根据订单商品信息执行库存检查与扣减操作，确保库存数据的准确性与一致性。"
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_8e0fb6",
+    "template_name": "主流程路径追踪",
+    "description": "梳理模块内部的核心执行路径和关键步骤序列。",
+    "target_source": "",
+    "reason_flow": [
+      "定位模块的入口函数或触发点。",
+      "按顺序列出主要的执行步骤。",
+      "识别各步骤之间的数据流转关系。",
+      "确认流程的终止条件或出口点。"
+    ],
+    "input_vars": [],
+    "output_var": "主流程路径追踪",
+    "example": {
+      "example_problem": "用户登录验证模块的主流程是如何执行的？",
+      "solution_steps": "Step 1: 入口为接收用户输入的账号密码。Step 2: 执行格式校验。Step 3: 查询数据库获取用户信息。Step 4: 比对密码哈希值。Step 5: 生成并返回Token。",
+      "final_answer": "用户登录验证模块从接收输入开始，经过格式校验、用户查询、密码比对，最终生成Token返回，完成身份验证流程。"
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_733bd8",
+    "template_name": "关键逻辑规则解析",
+    "description": "深入分析模块内部的业务规则、过滤条件及优先级策略。",
+    "target_source": "",
+    "reason_flow": [
+      "识别影响流程走向的判断条件（如if/switch逻辑）。",
+      "分析数据的过滤、排序或优先级处理规则。",
+      "识别异常情况的处理机制。",
+      "总结这些规则对最终结果的具体影响。"
+    ],
+    "input_vars": [],
+    "output_var": "关键逻辑规则解析",
+    "example": {
+      "example_problem": "优惠券计算模块是如何处理叠加使用规则的？",
+      "solution_steps": "Step 1: 识别优惠券类型的优先级（如满减优于折扣）。Step 2: 检查互斥逻辑，过滤不可叠加的券。Step 3: 计算叠加后的最终金额上限。",
+      "final_answer": "优惠券计算模块根据预设的优先级排序优惠券，通过互斥逻辑过滤无效组合，并确保最终计算金额符合业务上限规则。"
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_548bc7",
+    "template_name": "Entry Point Identification",
+    "description": "Locating the primary function or method that initiates a specific process or construction logic.",
+    "target_source": "",
+    "reason_flow": [
+      "Define the target process or object to be constructed.",
+      "Search the codebase for function names matching the construction pattern (e.g., build[ObjectName]).",
+      "Verify the function's role by checking its return type and calling context."
+    ],
+    "input_vars": [],
+    "output_var": "Entry Point Identification",
+    "example": {
+      "example_problem": "Where does the system start the process of building the root cause analysis report?",
+      "solution_steps": [
+        "Look for methods related to 'RootCauseAnalysis' construction.",
+        "Identify 'buildRootCauseAnalysisDTO' as the primary method.",
+        "Confirm it handles the main orchestration logic."
+      ],
+      "final_answer": "The process starts at the buildRootCauseAnalysisDTO function."
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_f0568e",
+    "template_name": "Intermediate Data Structure Analysis",
+    "description": "Analyzing helper objects or DTOs to understand the data metrics and attributes being aggregated.",
+    "target_source": "",
+    "reason_flow": [
+      "Identify the intermediate objects used within the main construction flow.",
+      "Inspect the fields and methods of these objects.",
+      "Map these fields to the business logic or metrics they represent."
+    ],
+    "input_vars": [],
+    "output_var": "Intermediate Data Structure Analysis",
+    "example": {
+      "example_problem": "What statistical metrics are involved in the task cause analysis?",
+      "solution_steps": [
+        "Locate the TaskCauseDTO class definition.",
+        "List the fields present in the DTO.",
+        "Identify which statistical indicators these fields represent."
+      ],
+      "final_answer": "TaskCauseDTO contains specific statistical metrics relevant to the task causes."
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_ddb282",
+    "template_name": "Target Object Schema Definition",
+    "description": "Examining the final data structure to understand the output format and required components.",
+    "target_source": "",
+    "reason_flow": [
+      "Locate the class definition of the target object.",
+      "Identify all member variables (lists, primitives, nested objects).",
+      "Determine how the data from previous steps populates these members."
+    ],
+    "input_vars": [],
+    "output_var": "Target Object Schema Definition",
+    "example": {
+      "example_problem": "What information is contained in the final RootCauseAnalysisDTO?",
+      "solution_steps": [
+        "Find the RootCauseAnalysisDTO file or definition.",
+        "Enumerate its properties (demandInfoList, taskInfoList, resourceInfoList, etc.).",
+        "Confirm the structure matches the reporting requirements."
+      ],
+      "final_answer": "RootCauseAnalysisDTO includes demandInfoList, taskInfoList, and resourceInfoList."
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_0052a4",
+    "template_name": "Main Flow Identification",
+    "description": "Locating the primary execution path and data grouping mechanisms in the source code.",
+    "target_source": "",
+    "reason_flow": [
+      "Locate the main function or method responsible for the process",
+      "Identify how input data is organized or grouped",
+      "Determine the iteration or processing sequence"
+    ],
+    "input_vars": [],
+    "output_var": "Main Flow Identification",
+    "example": {
+      "example_problem": "Where is the logic for grouping matching results located?",
+      "solution_steps": [
+        "Navigate to the 'generateDefault' method in the main process class",
+        "Observe the stream operations on the matcherList",
+        "Identify the 'groupingBy' logic based on TJ code presence"
+      ],
+      "final_answer": "The logic is located in the 'generateDefault' main flow, where matcherList is grouped based on TJ code criteria."
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_c99aeb",
+    "template_name": "Priority Logic Analysis",
+    "description": "Understanding the reasoning behind processing order and conditional prioritization.",
+    "target_source": "",
+    "reason_flow": [
+      "Identify the condition that separates different data groups",
+      "Analyze the processing order (e.g., which group is processed first)",
+      "Determine the underlying reason or risk mitigation for this specific order"
+    ],
+    "input_vars": [],
+    "output_var": "Priority Logic Analysis",
+    "example": {
+      "example_problem": "Why are matching results with TJ codes processed first?",
+      "solution_steps": [
+        "Examine the conditional block processing the grouped lists",
+        "Note that the list with valid TJ codes is processed before the list without",
+        "Review comments or logic regarding 'consideredTransJobCodeList' consistency"
+      ],
+      "final_answer": "Results with TJ codes are processed first to prevent inconsistencies in 'consideredTransJobCodeList' which could lead to duplicate TJ creation issues."
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_560f0d",
+    "template_name": "Data Transformation Analysis",
+    "description": "Tracing how data objects are converted or adapted from one format to another within the system.",
+    "target_source": "",
+    "reason_flow": [
+      "Identify the input data structure and the expected output structure",
+      "Locate the adapter or builder class responsible for conversion",
+      "Map the fields from the source object to the destination object"
+    ],
+    "input_vars": [],
+    "output_var": "Data Transformation Analysis",
+    "example": {
+      "example_problem": "How does the adapter convert TransMatcher to VrpResultDto?",
+      "solution_steps": [
+        "Locate the adapter class or method 'buildVrpResultDto'",
+        "Inspect the mapping of fields from 'TransMatcher' entity",
+        "Verify the construction of the 'VrpResultDto' object"
+      ],
+      "final_answer": "The adapter uses the 'buildVrpResultDto' method to map fields from the TransMatcher object to construct the final VrpResultDto result."
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_d3e7f1",
+    "template_name": "Time-based Rule Extraction",
+    "description": "Identifying and formulating logic based on temporal conditions or time comparisons within a system.",
+    "target_source": "",
+    "reason_flow": [
+      "Identify the variables involved in the time comparison (e.g., current time, deadline, threshold).",
+      "Determine the mathematical relationship or inequality between these variables.",
+      "Define the action taken when the condition is met (e.g., skip task, trigger alert)."
+    ],
+    "input_vars": [],
+    "output_var": "Time-based Rule Extraction",
+    "example": {
+      "example_problem": "What is the rule for 'approaching dispatch time' filter?",
+      "solution_steps": "1. Identify variables: latestDispatchTime, current time, stopTimeForDynamicDispatch.\n2. Determine relation: latestDispatchTime < current time + stopTimeForDynamicDispatch.\n3. Define action: Skip the task.",
+      "final_answer": "If the task's latestDispatchTime is earlier than the current time plus the stopTimeForDynamicDispatch threshold, the task is skipped."
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_ce6979",
+    "template_name": "Data Integrity Check",
+    "description": "Defining filtering logic based on the presence, absence, or null state of data fields.",
+    "target_source": "",
+    "reason_flow": [
+      "Identify the data object or structure being evaluated.",
+      "List the specific fields or attributes that must be checked.",
+      "Determine the logical condition (e.g., all are null, any is empty).",
+      "Define the resulting action based on the condition."
+    ],
+    "input_vars": [],
+    "output_var": "Data Integrity Check",
+    "example": {
+      "example_problem": "How does the system handle empty change results?",
+      "solution_steps": "1. Identify object: VrpResultDto.\n2. List fields: proposal, proposalItemList, carrierResource.\n3. Check condition: All listed fields are null.\n4. Define action: Skip as no changes detected.",
+      "final_answer": "If the VrpResultDto object has null values for proposal, proposalItemList, and carrierResource, it indicates no changes, and the process skips this entry."
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_2185c5",
+    "template_name": "模块核心职责定义",
+    "description": "识别并描述特定模块在系统中的主要功能目标和核心价值。",
+    "target_source": "",
+    "reason_flow": [
+      "识别模块名称与上下文。",
+      "提炼模块的主要功能点。",
+      "归纳模块的核心目标。"
+    ],
+    "input_vars": [],
+    "output_var": "并描述特定模块在系统中的主要功能目标和核",
+    "example": {
+      "example_problem": "静态方案融合模块的核心职责是什么？",
+      "solution_steps": [
+        "分析模块名称“静态方案融合”，推断其涉及预设方案的处理。",
+        "结合调度背景，确定其职责为管理预设方案并协调动态变化。",
+        "总结核心职责：确保静态方案的稳定性，同时兼顾动态调度的灵活性。"
+      ],
+      "final_answer": "核心职责是确保静态方案稳定性的同时兼顾动态调度灵活性。"
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_e7cdc4",
+    "template_name": "流程定位与入口分析",
+    "description": "确定模块在系统生命周期中的具体执行阶段及触发条件。",
+    "target_source": "",
+    "reason_flow": [
+      "梳理整体流程的主要阶段。",
+      "定位模块介入的具体阶段。",
+      "确认模块的调用入口或触发时机。"
+    ],
+    "input_vars": [],
+    "output_var": "模块在系统生命周期中的具体执行阶段及触发",
+    "example": {
+      "example_problem": "该模块在整体调度流程中的位置在哪里？",
+      "solution_steps": [
+        "回顾调度流程的主要环节：需求分组、任务规划、资源分配。",
+        "匹配模块功能与各环节需求。",
+        "确定位置：贯穿需求分组、任务规划和资源分配等多个阶段。"
+      ],
+      "final_answer": "该模块贯穿调度流程多个阶段，包括需求分组、任务规划和资源分配。"
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_c09ec3",
+    "template_name": "交互优先级判定",
+    "description": "分析模块在特定阶段与其他模块或方案发生冲突时的处理规则。",
+    "target_source": "",
+    "reason_flow": [
+      "识别潜在的交互对象或冲突源。",
+      "定位发生交互的具体阶段。",
+      "明确优先级判定规则。"
+    ],
+    "input_vars": [],
+    "output_var": "交互优先级判定",
+    "example": {
+      "example_problem": "静态方案与动态方案的优先级规则是怎样的？",
+      "solution_steps": [
+        "识别交互对象：静态方案与动态方案。",
+        "定位关键阶段：资源分配阶段。",
+        "分析规则：为了保证稳定性，静态方案应优先被满足。"
+      ],
+      "final_answer": "在资源分配阶段静态方案优先匹配。"
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_80a266",
+    "template_name": "Process Decomposition",
+    "description": "Breaking down a high-level process into manageable sub-processes or stages.",
+    "target_source": "",
+    "reason_flow": [
+      "Identify the main process objective.",
+      "Determine the logical sequence of operations.",
+      "Isolate individual stages with specific responsibilities."
+    ],
+    "input_vars": [],
+    "output_var": "Process Decomposition",
+    "example": {
+      "example_problem": "动静结合的数据流整体流程是如何运作的？",
+      "solution_steps": [
+        "确定系统的输入源（静态方案和动态需求）。",
+        "划分处理阶段：需求分组、任务规划、资源分配。",
+        "描述各阶段之间的衔接关系。"
+      ],
+      "final_answer": "整体流程包含需求分组、任务规划和资源分配三个核心阶段，依次处理数据。"
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_816958",
+    "template_name": "Data Structure Identification",
+    "description": "Identifying and defining the role of specific data structures within a system.",
+    "target_source": "",
+    "reason_flow": [
+      "Locate the data structure definition within the system documentation.",
+      "Analyze the fields and properties of the structure.",
+      "Determine how the structure is populated and consumed by system modules."
+    ],
+    "input_vars": [],
+    "output_var": "Data Structure Identification",
+    "example": {
+      "example_problem": "StaticDynamicResult关键数据结构的定义和用途是什么？",
+      "solution_steps": [
+        "查找StaticDynamicResult的定义。",
+        "分析其包含的字段（如静态任务列表）。",
+        "确认其在需求分组阶段生成，在任务规划阶段被使用。"
+      ],
+      "final_answer": "StaticDynamicResult是用于存储静态任务生成结果的关键数据结构，连接需求分组与任务规划阶段。"
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_e1af78",
+    "template_name": "Business Rule Application",
+    "description": "Applying specific business logic or rules to categorize data or trigger actions.",
+    "target_source": "",
+    "reason_flow": [
+      "Identify the condition or criteria (business rule).",
+      "Apply the rule to the input data.",
+      "Determine the resulting action or classification based on the rule match."
+    ],
+    "input_vars": [],
+    "output_var": "Business Rule Application",
+    "example": {
+      "example_problem": "需求分组阶段如何识别虚拟需求？",
+      "solution_steps": [
+        "检查需求属性中的vehicleUseType字段。",
+        "匹配特定值（vehicleUseType=49）。",
+        "将匹配的需求标记为虚拟需求并生成静态任务。"
+      ],
+      "final_answer": "通过检查vehicleUseType是否为49来识别虚拟需求。"
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_73d919",
+    "template_name": "Design Pattern Identification",
+    "description": "Identifying the structural design pattern used to organize classes and objects within a software system.",
+    "target_source": "",
+    "reason_flow": [
+      "Examine the relationships between base classes and derived classes.",
+      "Determine the behavioral intent (e.g., encapsulating algorithms, separating interface from implementation).",
+      "Conclude the specific design pattern (e.g., Strategy, Factory, Observer) applied."
+    ],
+    "input_vars": [],
+    "output_var": "Design Pattern Identification",
+    "example": {
+      "example_problem": "资源重分配模块采用了哪种设计模式进行架构？",
+      "solution_steps": [
+        "分析模块结构，发现存在一个基类 ReassignmentStrategyBase 和多个具体实现类。",
+        "观察到这些实现类封装了不同的算法逻辑，且可以在运行时互换。",
+        "得出结论：该模块采用了策略模式（Strategy Pattern）。"
+      ],
+      "final_answer": "该模块采用了策略模式。"
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_2ff5a8",
+    "template_name": "Strategy Scenario Mapping",
+    "description": "Mapping specific algorithm implementations to the problem scenarios they are designed to solve.",
+    "target_source": "",
+    "reason_flow": [
+      "Isolate a specific strategy implementation.",
+      "Identify the unique constraints or input parameters the strategy handles.",
+      "Define the specific operational scenario where these constraints are the primary concern."
+    ],
+    "input_vars": [],
+    "output_var": "Strategy Scenario Mapping",
+    "example": {
+      "example_problem": "优化固定人车策略适用于什么场景？",
+      "solution_steps": [
+        "查看优化固定人车策略的实现逻辑。",
+        "识别出该策略主要处理与人员与车辆绑定的特定约束条件。",
+        "确定其适用场景为需要严格遵守人车对应关系的资源分配情况。"
+      ],
+      "final_answer": "适用于处理人车约束的场景。"
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_d38d32",
+    "template_name": "Component Responsibility Location",
+    "description": "Locating the specific class, module, or interface responsible for a given function within a system architecture.",
+    "target_source": "",
+    "reason_flow": [
+      "Analyze the functional requirement or process name provided in the problem.",
+      "Search architectural documentation or class definitions to find the matching component.",
+      "Verify the component's scope and responsibilities."
+    ],
+    "input_vars": [],
+    "output_var": "Component Responsibility Location",
+    "example": {
+      "example_problem": "哪个类负责静态方案的更新编排？",
+      "solution_steps": [
+        "Analyze the term '静态方案更新' (Static Plan Update).",
+        "Refer to section '3. 核心类与接口说明' to find the matching class definition.",
+        "Identify 'StaticPlanUpdateOrchestrator' as the responsible class."
+      ],
+      "final_answer": "StaticPlanUpdateOrchestrator类负责静态方案的更新编排。"
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_9ba8af",
+    "template_name": "Conditional Trigger Identification",
+    "description": "Identifying the specific logic, thresholds, or events that cause a system process to activate.",
+    "target_source": "",
+    "reason_flow": [
+      "Locate the decision logic or judgment step within the process documentation.",
+      "Extract the variables or metrics involved in the condition (e.g., time, volume, resources).",
+      "Define the specific criteria (e.g., exceeding a threshold) required for activation."
+    ],
+    "input_vars": [],
+    "output_var": "Conditional Trigger Identification",
+    "example": {
+      "example_problem": "判断静态方案是否需要更新的具体条件是什么？",
+      "solution_steps": [
+        "Navigate to the '判断是否需要更新' section of the documentation.",
+        "Identify the key metrics: time deviation, volume deviation, and resource deviation.",
+        "Identify the logic: check if these deviations exceed their respective thresholds."
+      ],
+      "final_answer": "当时间偏差、货量偏差或资源偏差超过阈值时，判断需要更新。"
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_f38332",
+    "template_name": "Core Component Identification",
+    "description": "Identifying the central coordinator or main architectural component responsible for orchestrating the system's operations.",
+    "target_source": "",
+    "reason_flow": [
+      "Scan system documentation or code structure for coordinator classes.",
+      "Verify the component's role in managing other modules.",
+      "Define the component as the system's core entry point."
+    ],
+    "input_vars": [],
+    "output_var": "Core Component Identification",
+    "example": {
+      "example_problem": "Which component acts as the central orchestrator for the dispatch system?",
+      "solution_steps": "1. Review the system architecture diagram. 2. Locate the component that initiates the main processing chain. 3. Confirm 'IntegratedDispatchCoordinator' is the central hub.",
+      "final_answer": "IntegratedDispatchCoordinator"
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_43edad",
+    "template_name": "Process Chain Tracing",
+    "description": "Mapping out the sequential steps or algorithm modules involved in the processing pipeline.",
+    "target_source": "",
+    "reason_flow": [
+      "Identify the starting point of the business logic.",
+      "Follow the execution path through each module.",
+      "List the sequence of operations or algorithms applied."
+    ],
+    "input_vars": [],
+    "output_var": "Process Chain Tracing",
+    "example": {
+      "example_problem": "What is the sequence of algorithm modules executed during the dispatch process?",
+      "solution_steps": "1. Trace the execution flow within the coordinator. 2. List each module call in order: Validation, Recall, Grouping, Planning, Allocation, Adaptation, Analysis.",
+      "final_answer": "校验→资源召回→需求分组→任务规划→资源分配→结果适配→根因分析"
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_4e5518",
+    "template_name": "Data Structure Definition",
+    "description": "Determining the input and output data structures required for the system interface.",
+    "target_source": "",
+    "reason_flow": [
+      "Inspect the method signature of the core entry point.",
+      "Identify the type of the input parameter object.",
+      "Identify the type of the return object."
+    ],
+    "input_vars": [],
+    "output_var": "Data Structure Definition",
+    "example": {
+      "example_problem": "What are the input and output data structures for the dispatch system?",
+      "solution_steps": "1. Check the 'execute' or 'process' method signature in the coordinator. 2. Identify input object 'TransContext'. 3. Identify output object 'TransResponse'.",
+      "final_answer": "Input: TransContext; Output: TransResponse"
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_eb4cb3",
+    "template_name": "Data Object Identification",
+    "description": "The process of recognizing and defining the core data entities that exist within a system.",
+    "target_source": "",
+    "reason_flow": [
+      "Scan the system architecture or problem description to list potential data entities.",
+      "Define the attributes and purpose of each identified data object.",
+      "Classify the data objects based on their primary function (e.g., input, intermediate, output)."
+    ],
+    "input_vars": [],
+    "output_var": "Data Object Identification",
+    "example": {
+      "example_problem": "在订单处理系统中，有哪些核心的数据实体？",
+      "solution_steps": "Step 1: 分析业务流程，提取关键名词。Step 2: 定义'订单信息'、'支付凭证'、'物流单'等实体。Step 3: 确认'订单信息'贯穿全流程，'支付凭证'为中间状态数据。",
+      "final_answer": "核心数据实体包括：订单信息、支付凭证、物流单。"
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_9890e3",
+    "template_name": "Module Interaction Tracing",
+    "description": "A method to map the flow of data between specific system modules or components.",
+    "target_source": "",
+    "reason_flow": [
+      "Identify the starting point and ending point of the data flow.",
+      "Determine the transformation logic applied at each module boundary.",
+      "Map the sequence of data handoffs between modules."
+    ],
+    "input_vars": [],
+    "output_var": "Module Interaction Tracing",
+    "example": {
+      "example_problem": "用户请求数据如何从API层传递到数据库层？",
+      "solution_steps": "Step 1: 确认API层接收原始Request对象。Step 2: 追踪Service层将Request转换为DTO对象。Step 3: 确认DAO层将DTO映射为Entity并写入数据库。",
+      "final_answer": "Request(API) -> DTO(Service) -> Entity(DAO) -> Database。"
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_c38134",
+    "template_name": "Lifecycle Stage Determination",
+    "description": "Defining the specific phase or stage a data object occupies within the overall processing timeline.",
+    "target_source": "",
+    "reason_flow": [
+      "Establish the timeline of the system process.",
+      "Locate the creation and termination points of the data object.",
+      "Label the processing stage (e.g., initialization, processing, finalization) for the object."
+    ],
+    "input_vars": [],
+    "output_var": "Lifecycle Stage Determination",
+    "example": {
+      "example_problem": "风险评分结果在信贷审批流程中处于什么阶段？",
+      "solution_steps": "Step 1: 梳理信贷流程：申请 -> 审核 -> 审批 -> 放款。Step 2: 定位风险评分生成的时机在'审核'环节。Step 3: 确认其作为'审批'环节的决策依据。",
+      "final_answer": "风险评分结果处于审核阶段结束与审批阶段开始的衔接位置。"
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_0dbfbc",
+    "template_name": "Algorithm Rule Extraction",
+    "description": "Focuses on identifying specific operational rules, thresholds, and conditions within a defined algorithm.",
+    "target_source": "",
+    "reason_flow": [
+      "Identify the specific algorithm or module to be analyzed.",
+      "Locate the decision-making criteria or mathematical conditions.",
+      "Extract the specific thresholds, operators, or parameters that trigger actions."
+    ],
+    "input_vars": [],
+    "output_var": "Algorithm Rule Extraction",
+    "example": {
+      "example_problem": "What is the specific logic of the tail car determination algorithm in Module 1?",
+      "solution_steps": [
+        "Analyze the tail car determination module.",
+        "Identify the comparison logic between predicted and actual quantities.",
+        "Extract the specific threshold value and the trigger condition."
+      ],
+      "final_answer": "The algorithm triggers a mark when the difference between the predicted quantity and the actual quantity is ≤ 8."
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_281599",
+    "template_name": "Heuristic Composition Analysis",
+    "description": "Analyzes complex heuristic algorithms by breaking them down into their constituent operators and auxiliary methods.",
+    "target_source": "",
+    "reason_flow": [
+      "Identify the main heuristic framework (e.g., ALNS, Genetic Algorithm).",
+      "Enumerate the specific operators (e.g., destroy/repair, mutation/crossover) used.",
+      "Identify any auxiliary algorithms or grouping methods used in conjunction."
+    ],
+    "input_vars": [],
+    "output_var": "Heuristic Composition Analysis",
+    "example": {
+      "example_problem": "What are the components of the algorithm used in Module 3?",
+      "solution_steps": [
+        "Identify the main framework as ALNS (Adaptive Large Neighborhood Search).",
+        "Count and list the destroy operators (5 types) and repair operators (4 types).",
+        "Identify the auxiliary grid grouping and packing method."
+      ],
+      "final_answer": "Module 3 uses an ALNS algorithm composed of 5 destruction operators and 4 repair operators, combined with grid grouping packing."
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_aac773",
+    "template_name": "System Interaction Mapping",
+    "description": "Determines the relationship and execution order between different modules in a system.",
+    "target_source": "",
+    "reason_flow": [
+      "List the functional modules identified in the system.",
+      "Determine the input/output dependencies between modules.",
+      "Establish the sequential or parallel calling chain."
+    ],
+    "input_vars": [],
+    "output_var": "System Interaction Mapping",
+    "example": {
+      "example_problem": "How do the modules interact in the processing flow?",
+      "solution_steps": [
+        "Review the functional purpose of Module 1, 2, and 3.",
+        "Trace the data flow from resource recall to final packing.",
+        "Define the execution order."
+      ],
+      "final_answer": "The modules process data sequentially according to the calling chain: Module 1 -> Module 2 -> Module 3."
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_fd8465",
+    "template_name": "Information Retrieval from System Overview",
+    "description": "Locating specific definitions or high-level information within the system documentation or overview section.",
+    "target_source": "",
+    "reason_flow": [
+      "Determine the specific keyword or concept to search for (e.g., 'core objective').",
+      "Scan the system overview or introductory sections for explicit definitions.",
+      "Extract the key parameters or goals listed."
+    ],
+    "input_vars": [],
+    "output_var": "Information Retrieval from System Overview",
+    "example": {
+      "example_problem": "系统概述中定义的主要功能有哪些？",
+      "solution_steps": [
+        "Step 1: 定位文档中的'系统概述'章节。",
+        "Step 2: 提取列举的主要功能点，如数据输入、模型计算、结果输出。"
+      ],
+      "final_answer": "系统主要功能包括：数据输入、模型计算、结果输出。"
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_12c1fc",
+    "template_name": "Objective-Implementation Mapping",
+    "description": "Correlating high-level objectives with their specific technical implementations or module interactions.",
+    "target_source": "",
+    "reason_flow": [
+      "Identify the specific objective to be traced.",
+      "Locate the relevant modules or components responsible for this objective.",
+      "Describe the mechanism or interaction (e.g., module calls) that achieves the objective."
+    ],
+    "input_vars": [],
+    "output_var": "Objective-Implementation Mapping",
+    "example": {
+      "example_problem": "系统如何保障静态方案的稳定性？",
+      "solution_steps": [
+        "Step 1: 识别'保障静态方案稳定性'这一目标。",
+        "Step 2: 查找负责稳定性校验的具体模块（如约束检查模块）。",
+        "Step 3: 分析该模块在调用链中的作用机制。"
+      ],
+      "final_answer": "通过约束检查模块在方案生成后进行稳定性校验，确保满足预设条件。"
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_516221",
+    "template_name": "Method Signature Identification",
+    "description": "Locating and defining the entry point of a software method to understand its interface and purpose.",
+    "target_source": "",
+    "reason_flow": [
+      "Search for the method definition within the codebase.",
+      "Analyze input parameters and return types.",
+      "Summarize the functional responsibility of the method."
+    ],
+    "input_vars": [],
+    "output_var": "Method Signature Identification",
+    "example": {
+      "example_problem": "handleMultiPullStaticPlan方法的入口定义是什么？",
+      "solution_steps": [
+        "在代码库中检索handleMultiPullStaticPlan方法声明。",
+        "确认其输入参数列表及返回值类型。",
+        "定义其职责为处理多拉静态方案的入口方法。"
+      ],
+      "final_answer": "handleMultiPullStaticPlan是一个入口方法，负责协调多拉静态方案的处理流程。"
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_f2466d",
+    "template_name": "Core Logic Decomposition",
+    "description": "Breaking down a complex algorithm or step into its constituent sub-steps to understand the internal mechanics.",
+    "target_source": "",
+    "reason_flow": [
+      "Identify the specific complex step within the main flow.",
+      "Locate the internal implementation (e.g., helper methods, classes) associated with this step.",
+      "Map out the internal logic and data transformations occurring within this step."
+    ],
+    "input_vars": [],
+    "output_var": "Core Logic Decomposition",
+    "example": {
+      "example_problem": "步骤6中processCarrierTeamByTimeRange的具体执行逻辑是什么？",
+      "solution_steps": [
+        "定位步骤6对应的processCarrierTeamByTimeRange方法。",
+        "分析该方法内部的数据处理逻辑和计算规则。",
+        "梳理其输入数据来源及输出结果格式。"
+      ],
+      "final_answer": "processCarrierTeamByTimeRange负责在特定时间范围内处理车队静态方案，执行核心计算逻辑。"
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_1174fd",
+    "template_name": "Configuration Source Lookup",
+    "description": "Locating the specific service or database entry that holds the control parameters for a given feature.",
+    "target_source": "",
+    "reason_flow": [
+      "Identify the key or parameter name associated with the desired feature.",
+      "Locate the service class or configuration file responsible for providing this data.",
+      "Verify the method or query needed to retrieve the configuration."
+    ],
+    "input_vars": [],
+    "output_var": "Configuration Source Lookup",
+    "example": {
+      "example_problem": "Where can I find the configuration for the 'forecast change static plan' feature?",
+      "solution_steps": [
+        "Analyze the feature name to guess potential service names (e.g., duccService).",
+        "Search for methods related to 'ForecastChg' or 'StaticPlan'.",
+        "Identify the method getForecastChgStaticPlanTeamCodeList as the source."
+      ],
+      "final_answer": "The configuration is retrieved via the duccService.getForecastChgStaticPlanTeamCodeList() method."
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_b56436",
+    "template_name": "Conditional Execution Logic",
+    "description": "Evaluating retrieved data against business rules to decide whether to proceed with an action.",
+    "target_source": "",
+    "reason_flow": [
+      "Retrieve the data set (e.g., a list of codes).",
+      "Define the inclusion/exclusion criteria (e.g., list is empty or contains specific ID).",
+      "Map the true condition to the specific business method to be executed."
+    ],
+    "input_vars": [],
+    "output_var": "Conditional Execution Logic",
+    "example": {
+      "example_problem": "Under what conditions should the static plan be modified?",
+      "solution_steps": [
+        "Check if the retrieved list is null or empty (implying all teams are affected).",
+        "Check if the current team code exists within the retrieved list.",
+        "If either condition is true, trigger the modification logic."
+      ],
+      "final_answer": "The static plan should be modified if the configuration list is empty or contains the current team's code."
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_65b15a",
+    "template_name": "Graceful Degradation Strategy",
+    "description": "Defining how the system should behave when a non-critical feature fails, ensuring the main process continues.",
+    "target_source": "",
+    "reason_flow": [
+      "Identify the potential failure points in the feature execution.",
+      "Determine if the feature is critical (stops process) or non-critical (can be skipped).",
+      "Implement a try-catch block or equivalent to log the error and proceed without interruption."
+    ],
+    "input_vars": [],
+    "output_var": "Graceful Degradation Strategy",
+    "example": {
+      "example_problem": "What should happen if the static plan modification fails?",
+      "solution_steps": [
+        "Wrap the modification logic in an exception handler.",
+        "Log the exception for debugging purposes.",
+        "Ensure the main workflow continues to the next step without throwing a fatal error."
+      ],
+      "final_answer": "If the modification fails, the system should catch the exception and degrade gracefully, allowing the main process to continue without interruption."
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_fc48ea",
+    "template_name": "API Identification and Query Logic",
+    "description": "Identifies the specific service interface and the parameters or filters used to retrieve necessary data.",
+    "target_source": "",
+    "reason_flow": [
+      "Locate the service interface responsible for the data retrieval.",
+      "Define the specific query parameters or filters applied to the request."
+    ],
+    "input_vars": [],
+    "output_var": "API Identification and Query Logic",
+    "example": {
+      "example_problem": "How is the manual confirmation plan data retrieved?",
+      "solution_steps": [
+        "Identify the interface: transProposalSearchApi.searchProposal.",
+        "Identify the filter: Screen for forward transport type plans."
+      ],
+      "final_answer": "Data is retrieved via transProposalSearchApi.searchProposal by screening for forward transport type plans."
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_4dc289",
+    "template_name": "Threshold-based Flow Control",
+    "description": "Analyzes how configuration thresholds determine the control flow, such as skipping steps or early termination.",
+    "target_source": "",
+    "reason_flow": [
+      "Identify the source of the threshold configuration.",
+      "Determine the conditional logic (e.g., if count >= threshold).",
+      "Define the resulting action (e.g., return empty response, skip calculation)."
+    ],
+    "input_vars": [],
+    "output_var": "Threshold-based Flow Control",
+    "example": {
+      "example_problem": "Under what condition does the algorithm skip calculation?",
+      "solution_steps": [
+        "Retrieve the threshold value from duccService.getStaticPlanNum().",
+        "Compare the plan count against the threshold.",
+        "If count is greater or equal, trigger the skip logic."
+      ],
+      "final_answer": "If the plan count is greater than or equal to the threshold from duccService.getStaticPlanNum(), the algorithm skips calculation and returns an empty response."
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_6edfd1",
+    "template_name": "Exception Handling Strategy",
+    "description": "Determines the system's behavior when the check fails or encounters an error, focusing on resilience.",
+    "target_source": "",
+    "reason_flow": [
+      "Identify potential failure points in the check.",
+      "Define the fallback mechanism (e.g., degradation, default value).",
+      "Ensure the main process continuity is maintained."
+    ],
+    "input_vars": [],
+    "output_var": "Exception Handling Strategy",
+    "example": {
+      "example_problem": "What happens if the manual confirmation check fails?",
+      "solution_steps": [
+        "Detect the exception during the API call or processing.",
+        "Apply the degradation strategy.",
+        "Ensure the algorithm flow is not interrupted."
+      ],
+      "final_answer": "In case of an exception, the system degrades gracefully without interrupting the process flow."
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_d4eab5",
+    "template_name": "Configuration Field Extraction",
+    "description": "Locating and identifying specific data fields or service dependencies that control system behavior.",
+    "target_source": "",
+    "reason_flow": [
+      "Define the functional area or module to investigate.",
+      "Query the system schema or dependency injection configuration.",
+      "Filter for fields related to the target functionality.",
+      "List the identified fields and their immediate context."
+    ],
+    "input_vars": [],
+    "output_var": "Configuration Field Extraction",
+    "example": {
+      "example_problem": "查找资源重分配策略对应的服务字段。",
+      "solution_steps": [
+        "Access the service configuration documentation.",
+        "Locate the section for '依赖注入的服务字段及用途'.",
+        "Filter fields containing keywords '资源重分配' or '策略'."
+      ],
+      "final_answer": "找到与资源重分配策略相关的服务字段定义。"
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_7599b9",
+    "template_name": "Logic Execution Analysis",
+    "description": "Analyzing the processing logic or algorithmic steps associated with a specific system feature.",
+    "target_source": "",
+    "reason_flow": [
+      "Identify the specific processing node or step name.",
+      "Retrieve the execution logic or algorithm details for that node.",
+      "Map the logic to specific output types or behaviors.",
+      "Document the variations in execution based on conditions."
+    ],
+    "input_vars": [],
+    "output_var": "Logic Execution Analysis",
+    "example": {
+      "example_problem": "获取策略化排班处理的执行逻辑。",
+      "solution_steps": [
+        "Navigate to the core calculation step '处理车队静态方案'.",
+        "Locate subsection 'c. 策略化排班处理'.",
+        "Extract the list of supported strategies and their triggering conditions."
+      ],
+      "final_answer": "策略化排班处理包含7种具体策略，根据车队配置动态选择。"
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_a269fe",
+    "template_name": "Functional Responsibility Extraction",
+    "description": "Retrieving the specific duties or roles of a given technical component.",
+    "target_source": "",
+    "reason_flow": [
+      "Identify the specific component name.",
+      "Locate the detailed specification or description section for that component.",
+      "Parse the text to summarize the primary function or responsibility."
+    ],
+    "input_vars": [],
+    "output_var": "Functional Responsibility Extraction",
+    "example": {
+      "example_problem": "SchedulerStaticPlanSetupService 的职责是什么？",
+      "solution_steps": [
+        "Locate the detailed description for SchedulerStaticPlanSetupService.",
+        "Extract the text describing its role as the entry point and initialization service."
+      ],
+      "final_answer": "SchedulerStaticPlanSetupService 是静态方案设置/初始化服务，作为主入口。"
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_3346dc",
+    "template_name": "Documentation Section Localization",
+    "description": "Locating the specific chapter or section in technical documentation that corresponds to a named software component.",
+    "target_source": "",
+    "reason_flow": [
+      "Parse the component name from the problem statement.",
+      "Scan the documentation structure (Table of Contents or headers) for matching section titles.",
+      "Navigate to the identified section to access component details."
+    ],
+    "input_vars": [],
+    "output_var": "Documentation Section Localization",
+    "example": {
+      "example_problem": "Where is the documentation for UserService located?",
+      "solution_steps": [
+        "Identify 'UserService' as the target.",
+        "Check documentation index for 'UserService'.",
+        "Locate Section 3.2: User Service Overview."
+      ],
+      "final_answer": "The documentation for UserService is located in Section 3.2."
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_e97531",
+    "template_name": "Dependency Injection Field Extraction",
+    "description": "Extracting and categorizing dependency fields from a component's definition table or code structure.",
+    "target_source": "",
+    "reason_flow": [
+      "Identify the dependency injection mechanism (e.g., @Autowired fields, constructor arguments).",
+      "List all fields defined within that scope.",
+      "Map field names to their types (Repository, Service, API, etc.).",
+      "Format the list as the final output."
+    ],
+    "input_vars": [],
+    "output_var": "Dependency Injection Field Extraction",
+    "example": {
+      "example_problem": "What repositories are injected into OrderService?",
+      "solution_steps": [
+        "Locate the dependency table for OrderService.",
+        "Filter fields ending in 'Repository'.",
+        "Identify 'orderRepository' and 'inventoryRepository'."
+      ],
+      "final_answer": "OrderService injects orderRepository and inventoryRepository."
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_acebf7",
+    "template_name": "Documentation Hierarchy Navigation",
+    "description": "A sub-strategy for efficiently locating specific technical details by traversing the hierarchical structure of technical documentation, moving from general chapters to specific sections.",
+    "target_source": "",
+    "reason_flow": [
+      "Identify the main subject or class name to locate the top-level chapter or section.",
+      "Identify the specific feature or method name to locate the sub-section within the main chapter.",
+      "Identify specific parameters or step numbers to locate the detailed content within the sub-section."
+    ],
+    "input_vars": [],
+    "output_var": "Documentation Hierarchy Navigation",
+    "example": {
+      "example_problem": "Locate the specific steps for initializing the result list in the handleStaticPlan method.",
+      "solution_steps": [
+        "Locate Chapter 'SchedulerStaticPlanSetupService 完整算法逻辑'.",
+        "Locate Section '3.1 主入口方法 handleStaticPlan()'.",
+        "Locate Content for 'Step 0' to find the initialization logic."
+      ],
+      "final_answer": "Found in Step 0 of section 3.1: initialization of resultList as an empty list."
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_ac95a9",
+    "template_name": "Method Logic Decomposition",
+    "description": "A sub-strategy for breaking down a method's implementation into a sequence of logical steps, identifying annotations, initializations, and conditional branches.",
+    "target_source": "",
+    "reason_flow": [
+      "Identify method-level metadata, such as annotations (e.g., @TimeStatistics).",
+      "Identify initialization steps, such as variable declarations or default value assignments.",
+      "Identify data processing steps, including method calls for data retrieval.",
+      "Identify control flow logic, such as conditional checks (if/else) that determine different execution paths."
+    ],
+    "input_vars": [],
+    "output_var": "Method Logic Decomposition",
+    "example": {
+      "example_problem": "Describe the logic inside the getStaticPlanData() call within handleStaticPlan().",
+      "solution_steps": [
+        "Identify the call to getStaticPlanData().",
+        "Analyze the condition: duccService.getStaticPlanDefault().",
+        "Determine the branching: use new version method if true, old version method otherwise.",
+        "Identify the exit condition: return if data is empty."
+      ],
+      "final_answer": "The method retrieves data by checking duccService.getStaticPlanDefault() to decide between new and old data retrieval methods, returning immediately if the result is empty."
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_b078da",
+    "template_name": "Single Component Internal Structure Extraction",
+    "description": "A sub-routine for isolating a specific code container and extracting the definitions and purposes of its nested elements.",
+    "target_source": "",
+    "reason_flow": [
+      "Focus on a single specified code container (e.g., a specific class).",
+      "Search for nested definitions (inner classes, enums, interfaces) within the container's scope.",
+      "Analyze the implementation details (properties, methods) of the nested definition.",
+      "Summarize the utility or design purpose of the nested structure within the context of the outer container."
+    ],
+    "input_vars": [],
+    "output_var": "Single Component Internal Structure Extraction",
+    "example": {
+      "example_problem": "SchedulerStaticPlanUpdateService中定义了什么内部类，作用是什么？",
+      "solution_steps": [
+        "Locate the definition of the SchedulerStaticPlanUpdateService class.",
+        "Identify the nested class definition named TimeRange.",
+        "Analyze TimeRange fields (startTime, endTime) and methods (hasOverlap()).",
+        "Determine that TimeRange serves as a utility for handling time interval logic."
+      ],
+      "final_answer": "SchedulerStaticPlanUpdateService包含TimeRange内部类，该类封装了startTime和endTime字段，并提供hasOverlap()方法，主要用于判断时间区间是否存在重叠。"
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_50c36e",
+    "template_name": "Class Hierarchy Enumeration",
+    "description": "The process of identifying and listing the specific classes within a software system and mapping their parent-child relationships.",
+    "target_source": "",
+    "reason_flow": [
+      "Locate the definition of the base class(es) in the codebase or documentation.",
+      "Find all classes that inherit from the identified base class(es).",
+      "List the subclasses grouped under their respective parent classes."
+    ],
+    "input_vars": [],
+    "output_var": "Class Hierarchy Enumeration",
+    "example": {
+      "example_problem": "列出ReassignmentStrategyBase基类下的所有具体策略子类。",
+      "solution_steps": [
+        "检索ReassignmentStrategyBase的定义及其派生关系。",
+        "确认该基类下包含Default、Fixed、DriverFixed三个子类。"
+      ],
+      "final_answer": "ReassignmentStrategyBase基类下包含Default、Fixed、DriverFixed三个子类。"
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_7d96d0",
+    "template_name": "Architectural Differentiation Analysis",
+    "description": "Analyzing the structural and functional differences between parallel branches in an inheritance hierarchy to understand their specific use cases.",
+    "target_source": "",
+    "reason_flow": [
+      "Identify the attributes and methods unique to each base class line.",
+      "Compare the scope (e.g., data range, context) handled by each line.",
+      "Summarize the key functional distinctions (e.g., single-date vs. multi-date, storage structure)."
+    ],
+    "input_vars": [],
+    "output_var": "Architectural Differentiation Analysis",
+    "example": {
+      "example_problem": "ReassignmentStrategyBase和ReassignmentStrategyBaseDistribution这两条基类线有什么核心区别？",
+      "solution_steps": [
+        "分析两条基类线的应用场景和数据结构。",
+        "对比发现前者处理单日期排班，后者处理多日期排班。",
+        "总结两者在车牌存储结构和约束匹配方式上的差异。"
+      ],
+      "final_answer": "核心区别在于排班日期范围（单日期vs多日期）、车牌存储结构和约束匹配方式。"
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_97306f",
+    "template_name": "Boolean Validation Logic Extraction",
+    "description": "Extracting the specific conditional criteria used to determine the validity of a state or object.",
+    "target_source": "",
+    "reason_flow": [
+      "Locate the validation method (e.g., 'hasValid...', 'check...').",
+      "Identify the object or property being validated.",
+      "Extract the boolean expression or conditional statements (AND/OR logic).",
+      "Summarize the conditions required for a 'true' or 'valid' result."
+    ],
+    "input_vars": [],
+    "output_var": "Boolean Validation Logic Extraction",
+    "example": {
+      "example_problem": "What are the conditions for a user to be considered 'active' in the system?",
+      "solution_steps": [
+        "Locate the 'isUserActive' method in the user service class.",
+        "Identify the properties checked: 'status', 'lastLoginDate', and 'subscription'.",
+        "Analyze the logic: status must be 'VERIFIED' AND lastLoginDate must be within the last 30 days."
+      ],
+      "final_answer": "A user is active if user.status == 'VERIFIED' && user.lastLoginDate >= (now - 30 days)."
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_ef592e",
+    "template_name": "Data Retrieval Method Identification",
+    "description": "Identifying the specific API, service, or query used to fetch data required for a process.",
+    "target_source": "",
+    "reason_flow": [
+      "Identify the data object required for the process.",
+      "Trace the variable assignment back to its source method or API call.",
+      "Note the parameters passed to the retrieval method.",
+      "Document the specific interface or API endpoint used."
+    ],
+    "input_vars": [],
+    "output_var": "Data Retrieval Method Identification",
+    "example": {
+      "example_problem": "How is the driver's schedule data obtained for validation?",
+      "solution_steps": [
+        "Examine the 'getValidTeamSchedule' method implementation.",
+        "Locate the line where 'currentSchedule' is assigned.",
+        "Identify the call: scheduleSearchApi.searchCarrierTeamScheduleBySpecial(driverId)."
+      ],
+      "final_answer": "The schedule data is retrieved using the 'scheduleSearchApi.searchCarrierTeamScheduleBySpecial' method."
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_0169ef",
+    "template_name": "Temporal Overlap Detection",
+    "description": "Verifies if a new time interval conflicts with existing scheduled intervals.",
+    "target_source": "",
+    "reason_flow": [
+      "Define the start and end time of the new interval.",
+      "Retrieve existing intervals from the schedule.",
+      "Check if the new interval overlaps with any existing interval.",
+      "Return true if no overlaps are found."
+    ],
+    "input_vars": [],
+    "output_var": "Temporal Overlap Detection",
+    "example": {
+      "example_problem": "如何检查新任务块是否与司机现有任务存在时间冲突？",
+      "solution_steps": [
+        "获取新任务块的预计开始时间和结束时间。",
+        "遍历司机任务链中的现有任务。",
+        "判断新任务时间区间是否与现有任务时间区间存在交集。",
+        "若存在交集则存在冲突，否则无冲突。"
+      ],
+      "final_answer": "通过hasNoTimeConflict方法，对比新任务块与现有任务的时间区间，若无交集则判定为无时间冲突。"
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_08a7cd",
+    "template_name": "Sequential Connectivity Verification",
+    "description": "Ensures that adjacent elements in a sequence meet specific transition criteria (e.g., location continuity).",
+    "target_source": "",
+    "reason_flow": [
+      "Identify the predecessor and successor elements for the proposed insertion.",
+      "Check if the end state of the predecessor matches the start state of the new element.",
+      "Check if the end state of the new element matches the start state of the successor.",
+      "Verify transition feasibility (e.g., travel time) if states do not perfectly match."
+    ],
+    "input_vars": [],
+    "output_var": "Sequential Connectivity Verification",
+    "example": {
+      "example_problem": "如何判断任务块在特定位置插入后，站点衔接是否合理？",
+      "solution_steps": [
+        "获取插入位置前一个任务的结束站点和后一个任务的开始站点。",
+        "检查新任务块的开始站点是否等于前一个任务的结束站点。",
+        "检查新任务块的结束站点是否等于后一个任务的开始站点。",
+        "若站点不同，计算行驶时间是否在允许的缓冲时间内。"
+      ],
+      "final_answer": "检查前后任务的站点是否一致，若不一致则调用路由服务计算行驶时间，判断是否满足衔接要求。"
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_bd00df",
+    "template_name": "Data Structure Evolution Analysis",
+    "description": "Analyzing how data structures change to support different functional requirements, specifically regarding cardinality and complexity.",
+    "target_source": "",
+    "reason_flow": [
+      "Identify the data entity being stored or managed.",
+      "Compare the data types used in the two implementations (e.g., List vs. Map).",
+      "Determine the functional implication of the structural change (e.g., single dimension vs. multi-dimensional support)."
+    ],
+    "input_vars": [],
+    "output_var": "Data Structure Evolution Analysis",
+    "example": {
+      "example_problem": "How does the vehicle license plate storage differ between the two base classes?",
+      "solution_steps": [
+        "Analyze 'ReassignmentStrategyBase': Uses List<String> to store license plates.",
+        "Analyze 'ReassignmentStrategyBaseDistribution': Uses Map<Date, List<String>> to store license plates.",
+        "Conclude that the shift to a Map structure supports multi-date scheduling by associating plates with specific dates."
+      ],
+      "final_answer": "ReassignmentStrategyBase uses List<String> for single-date contexts, while ReassignmentStrategyBaseDistribution uses Map<Date, List<String>> to support multi-date scheduling contexts."
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_7467f2",
+    "template_name": "Constraint Logic Comparison",
+    "description": "Comparing the strictness and layers of business rules or constraints applied in different logic implementations.",
+    "target_source": "",
+    "reason_flow": [
+      "Identify the business rule or constraint mechanism in the first implementation.",
+      "Identify the corresponding mechanism in the second implementation.",
+      "Compare the scope (e.g., single layer vs. multi-layer) and flexibility of the constraints."
+    ],
+    "input_vars": [],
+    "output_var": "Constraint Logic Comparison",
+    "example": {
+      "example_problem": "What is the difference in task block matching logic between the two classes?",
+      "solution_steps": [
+        "Examine ReassignmentStrategyBase: Matches task blocks using only strong constraints.",
+        "Examine ReassignmentStrategyBaseDistribution: Matches task blocks using a dual-layer system of strong constraints and weak constraints.",
+        "Determine that the Distribution version offers more flexibility and potentially higher efficiency by utilizing weak constraints."
+      ],
+      "final_answer": "ReassignmentStrategyBase relies solely on strong constraints for matching, whereas ReassignmentStrategyBaseDistribution employs a dual-layer approach combining strong and weak constraints."
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_041532",
+    "template_name": "Data Aggregation Workflow Identification",
+    "description": "Identifying the high-level process of collecting resources and preparing data for processing.",
+    "target_source": "",
+    "reason_flow": [
+      "Identify the target data object or business entity.",
+      "Locate the method responsible for initializing or building this entity.",
+      "Determine the input sources (e.g., lists of IDs, database queries) and the iteration logic."
+    ],
+    "input_vars": [],
+    "output_var": "Data Aggregation Workflow Identification",
+    "example": {
+      "example_problem": "How are driver preferences aggregated before parsing?",
+      "solution_steps": [
+        "Locate the buildDriverPreferences method.",
+        "Identify that it collects a list of valid driverCodes.",
+        "Note the batch query for historical preferences and the iteration over the driver list."
+      ],
+      "final_answer": "The process collects valid driver codes, batch queries historical data, and iterates through each driver to apply parsing logic."
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_1386d8",
+    "template_name": "Multi-Dimensional Data Parsing",
+    "description": "Analyzing a method to extract specific attributes or dimensions from a complex data structure.",
+    "target_source": "",
+    "reason_flow": [
+      "Locate the specific parsing method called on individual data units.",
+      "List the specific attributes, fields, or dimensions being extracted.",
+      "Identify any default value logic for missing data."
+    ],
+    "input_vars": [],
+    "output_var": "Multi-Dimensional Data Parsing",
+    "example": {
+      "example_problem": "What specific dimensions are parsed in the driver preference data?",
+      "solution_steps": [
+        "Examine the parseDriverPreference method.",
+        "Extract the specific fields being accessed: vehicleTypeListOneMonth, vehicleNumberListOneMonth, nodeListOneMonth.",
+        "Note the creation of default preferences for drivers without existing data."
+      ],
+      "final_answer": "The parsing extracts three dimensions: preferred vehicle types, preferred vehicle numbers, and preferred nodes. It handles missing data by creating default preferences."
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_ef9cde",
+    "template_name": "Method Entry Point Location",
+    "description": "Locating the specific method responsible for a functionality within a class or module structure.",
+    "target_source": "",
+    "reason_flow": [
+      "Scan the method list or API definition of the target module.",
+      "Match the functionality description with method names.",
+      "Identify the trigger conditions or call context for the method."
+    ],
+    "input_vars": [],
+    "output_var": "Method Entry Point Location",
+    "example": {
+      "example_problem": "Where is the entry point for the validity check in the multi-batch confirmation scheme?",
+      "solution_steps": [
+        "Navigate to section '3.2 Method List' of the 'ConfirmedSchemeMultiBatch' model.",
+        "Identify 'legalize' as the method corresponding to validity checks.",
+        "Note the trigger conditions associated with this method."
+      ],
+      "final_answer": "The entry point is the 'legalize' method found in the 'ConfirmedSchemeMultiBatch' model's method list."
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_37d11f",
+    "template_name": "Core Logic Extraction",
+    "description": "Extracting the primary algorithmic steps and control flow from a specific method's definition.",
+    "target_source": "",
+    "reason_flow": [
+      "Access the detailed definition or implementation section of the target method.",
+      "Break down the logic into sequential steps (e.g., pre-checks, loops, conditional execution).",
+      "Summarize the main operations performed during execution."
+    ],
+    "input_vars": [],
+    "output_var": "Core Logic Extraction",
+    "example": {
+      "example_problem": "What are the core processing steps within the 'legalize' method?",
+      "solution_steps": [
+        "Refer to section '3.3 Core Logic: legalize'.",
+        "Identify the sequence: Pre-check -> Date Sorting -> Iteration.",
+        "List the operations performed during iteration."
+      ],
+      "final_answer": "The core logic involves pre-checks, sorting dates, and iterating through scheme dates to perform adjustments."
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_f74fd2",
+    "template_name": "Auxiliary Process Identification",
+    "description": "Identifying sub-routines or helper methods invoked during a main process.",
+    "target_source": "",
+    "reason_flow": [
+      "Analyze the core logic to identify calls to external or internal helper methods.",
+      "Locate the definitions of these helper methods in the auxiliary sections.",
+      "Map each helper method to its specific function (e.g., deletion, filling)."
+    ],
+    "input_vars": [],
+    "output_var": "Auxiliary Process Identification",
+    "example": {
+      "example_problem": "What specific adjustment tasks are performed during the validity check?",
+      "solution_steps": [
+        "Look up section '3.4 Auxiliary Methods'.",
+        "Identify methods called during the iteration phase.",
+        "Map methods to tasks: delete illegal tasks, fill driver mappings, add resources."
+      ],
+      "final_answer": "Specific tasks include deleting illegal tasks/vehicles, filling task-driver mappings, and adding supplementary resources."
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_e007b2",
+    "template_name": "Field Identification",
+    "description": "The process of locating and listing the direct attributes or fields of a specific data structure.",
+    "target_source": "",
+    "reason_flow": [
+      "Access the schema or definition block for the target model.",
+      "Parse the definition to extract field names and their data types.",
+      "List the fields with their respective types."
+    ],
+    "input_vars": [],
+    "output_var": "Field Identification",
+    "example": {
+      "example_problem": "What are the fields defined in the User data model?",
+      "solution_steps": [
+        "Locate the User model definition.",
+        "Extract the listed attributes: id, username, and email.",
+        "Note the types: id (Integer), username (String), email (String)."
+      ],
+      "final_answer": "The User model contains fields: id (Integer), username (String), and email (String)."
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_8d3b21",
+    "template_name": "Sub-model Structure Retrieval",
+    "description": "The process of identifying and describing the internal structure of a referenced or nested data model.",
+    "target_source": "",
+    "reason_flow": [
+      "Identify the sub-model type from the parent model's field definition.",
+      "Navigate to the definition of the identified sub-model.",
+      "List the components or fields of the sub-model."
+    ],
+    "input_vars": [],
+    "output_var": "Sub-model Structure Retrieval",
+    "example": {
+      "example_problem": "What components are included in the Address sub-model used by the User model?",
+      "solution_steps": [
+        "Identify 'Address' as the type for the 'address' field in the User model.",
+        "Locate the definition of the Address model.",
+        "Extract its fields: street, city, and zipCode."
+      ],
+      "final_answer": "The Address sub-model includes street (String), city (String), and zipCode (String)."
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_6e48d8",
+    "template_name": "Keyword-Based Method Matching",
+    "description": "Locating appropriate functions by matching problem keywords (verbs or attributes) with method names in the documentation.",
+    "target_source": "",
+    "reason_flow": [
+      "Extract key verbs or attributes from the user's question (e.g., 'get', 'latest', 'date').",
+      "Search the method list for names containing these keywords or synonyms.",
+      "Select the candidate methods that appear to fulfill the action."
+    ],
+    "input_vars": [],
+    "output_var": "Keyword-Based Method Matching",
+    "example": {
+      "example_problem": "查找与最新日期相关的方法",
+      "solution_steps": [
+        "Analyze the request for keywords: 'latest' and 'date'.",
+        "Scan the method list for 'ConfirmedSchemeMultiBatch'.",
+        "Identify 'getLastDate()' and 'getLastConfirmedScheme()' as matching candidates."
+      ],
+      "final_answer": "Identified methods: getLastDate() and getLastConfirmedScheme()."
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_33c2d3",
+    "template_name": "Field Semantics Verification",
+    "description": "Confirming the precise business logic or data definition of a field to ensure correct usage.",
+    "target_source": "",
+    "reason_flow": [
+      "Identify the field name returned by the method or involved in the logic.",
+      "Locate the field definition in the model's field list.",
+      "Confirm that the definition matches the expected behavior (e.g., checking if 'lastDate' implies the maximum date)."
+    ],
+    "input_vars": [],
+    "output_var": "Field Semantics Verification",
+    "example": {
+      "example_problem": "确认lastDate字段的业务含义",
+      "solution_steps": [
+        "Locate 'lastDate' in the field list of 'ConfirmedSchemeMultiBatch'.",
+        "Read the description associated with 'lastDate'.",
+        "Verify that it represents the maximum date in the confirmed scheme."
+      ],
+      "final_answer": "Confirmed that 'lastDate' represents the maximum date in the confirmation scheme."
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_6045da",
+    "template_name": "Component Responsibility Identification",
+    "description": "Identifying the specific role and functionality of a software component (e.g., a utility class) within the codebase.",
+    "target_source": "",
+    "reason_flow": [
+      "Locate the component definition in the documentation or code.",
+      "Analyze the methods and properties to determine its core responsibility.",
+      "Summarize the component's purpose."
+    ],
+    "input_vars": [],
+    "output_var": "Component Responsibility Identification",
+    "example": {
+      "example_problem": "ConfirmedSchemeUtil工具类的职责是什么？",
+      "solution_steps": [
+        "Locate ConfirmedSchemeUtil definition.",
+        "Analyze its methods related to DTO handling.",
+        "Conclude it is responsible for extracting DTO attributes."
+      ],
+      "final_answer": "ConfirmedSchemeUtil负责提取DTO属性。"
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_e6d1b7",
+    "template_name": "Call Dependency Tracing",
+    "description": "Tracing how one component invokes or relies on another to understand the flow of data and control.",
+    "target_source": "",
+    "reason_flow": [
+      "Identify the calling component (caller) and the called component (callee).",
+      "Determine the context or trigger for the invocation.",
+      "Describe the data or service exchanged during the call."
+    ],
+    "input_vars": [],
+    "output_var": "Call Dependency Tracing",
+    "example": {
+      "example_problem": "ConfirmedSchemeSingleBatch是如何使用ConfirmedSchemeUtil的？",
+      "solution_steps": [
+        "Identify ConfirmedSchemeSingleBatch as the caller.",
+        "Trace the call to ConfirmedSchemeUtil.",
+        "Identify the purpose is to extract DTO attributes."
+      ],
+      "final_answer": "ConfirmedSchemeSingleBatch调用ConfirmedSchemeUtil来提取DTO属性。"
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_a1d594",
+    "template_name": "Module Identification",
+    "description": "The process of scanning high-level architectural diagrams or documentation to identify the constituent modules of a system.",
+    "target_source": "",
+    "reason_flow": [
+      "Access the system's architectural documentation.",
+      "Identify the boundaries and names of core modules.",
+      "Establish the high-level relationship between these modules."
+    ],
+    "input_vars": [],
+    "output_var": "Module Identification",
+    "example": {
+      "example_problem": "Identify the main components of the multi-batch static scheduling system.",
+      "solution_steps": [
+        "Review the 'Overall Architecture' section.",
+        "List the distinct blocks representing core services."
+      ],
+      "final_answer": "The system consists of four main components: Main Entry Service, Reallocation Strategy System, Scheme Setting & Update, and Data Models & Tools."
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_13d060",
+    "template_name": "Responsibility Extraction",
+    "description": "The process of detailing the specific functions, services, and roles of a previously identified module.",
+    "target_source": "",
+    "reason_flow": [
+      "Select a specific module for analysis.",
+      "Locate the detailed description or service class definition for that module.",
+      "List the specific tasks or processes the module is responsible for."
+    ],
+    "input_vars": [],
+    "output_var": "Responsibility Extraction",
+    "example": {
+      "example_problem": "What are the specific responsibilities of the 'Main Entry Service' module?",
+      "solution_steps": [
+        "Navigate to the 'Module Responsibilities' section.",
+        "Extract the functional list under the 'Main Entry Service' category."
+      ],
+      "final_answer": "The Main Entry Service is responsible for process orchestration, scheme filtering, requirement creation, third-party matching, and response generation."
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_9f8970",
+    "template_name": "Code Entry Point Identification",
+    "description": "Locating the initial definition and high-level structure of a target function or method.",
+    "target_source": "",
+    "reason_flow": [
+      "Search for the specific method name within the project structure.",
+      "Identify the class and file where the method is defined.",
+      "Determine the visibility (public/private) and entry conditions."
+    ],
+    "input_vars": [],
+    "output_var": "Code Entry Point Identification",
+    "example": {
+      "example_problem": "Where is the entry point for the user authentication process?",
+      "solution_steps": [
+        "Search for 'authenticate' method in the security module.",
+        "Locate the definition in AuthService.java.",
+        "Confirm it is a public method called by the login controller."
+      ],
+      "final_answer": "The entry point is the public 'authenticate' method located in the AuthService class."
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_714ec2",
+    "template_name": "Process Step Detailing",
+    "description": "Breaking down a complex process into individual, detailed logical steps.",
+    "target_source": "",
+    "reason_flow": [
+      "Trace the execution path line by line or block by block.",
+      "Document the primary operation performed in each block.",
+      "Note any data transformations or state changes."
+    ],
+    "input_vars": [],
+    "output_var": "Process Step Detailing",
+    "example": {
+      "example_problem": "What are the detailed steps inside the data validation logic?",
+      "solution_steps": [
+        "Analyze the validate() function body.",
+        "Identify the sequence: format check, range check, consistency check.",
+        "Document the error generation for each check failure."
+      ],
+      "final_answer": "The validation logic first checks the format, then validates the value range, and finally ensures data consistency with existing records."
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_30b7c6",
+    "template_name": "Exception and Dependency Analysis",
+    "description": "Identifying how a method handles errors and interacts with other components.",
+    "target_source": "",
+    "reason_flow": [
+      "Identify try-catch blocks and error handling routines.",
+      "List external method calls and dependencies.",
+      "Determine the flow of control in case of success versus failure."
+    ],
+    "input_vars": [],
+    "output_var": "Exception and Dependency Analysis",
+    "example": {
+      "example_problem": "How does the file parser handle errors?",
+      "solution_steps": [
+        "Inspect the catch blocks in the parse method.",
+        "Identify calls to the Logger and NotificationService.",
+        "Verify the return value structure for error states."
+      ],
+      "final_answer": "The parser catches IOExceptions, logs the error via Logger, sends an alert through NotificationService, and returns a null object to signify failure."
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_3e9fc1",
+    "template_name": "Target Section Localization",
+    "description": "The process of mapping a query's intent to a specific section, chapter, or category within a structured text or document.",
+    "target_source": "",
+    "reason_flow": [
+      "Analyze keywords in the problem statement (e.g., 'core goals', 'system overview').",
+      "Map these keywords to the document's table of contents or structural hierarchy.",
+      "Pinpoint the exact location (chapter/section) containing the answer."
+    ],
+    "input_vars": [],
+    "output_var": "Target Section Localization",
+    "example": {
+      "example_problem": "Where would you find information regarding the core goals of the system?",
+      "solution_steps": [
+        "Analyze the keyword 'core goals' which implies 'System Objectives'.",
+        "Look for a section titled 'System Overview' or 'System Objectives'.",
+        "Locate '1.1 系统目标' as the target section."
+      ],
+      "final_answer": "Information is located in section '一、系统概述 - 1.1 系统目标'."
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_301b2b",
+    "template_name": "List Extraction and Synthesis",
+    "description": "The process of extracting a list of distinct items from a text block and synthesizing them into a coherent summary.",
+    "target_source": "",
+    "reason_flow": [
+      "Read the target text segment identified in the localization step.",
+      "Identify and parse individual list items or key points.",
+      "Reformat the extracted points into a clear, concise list format for the final output."
+    ],
+    "input_vars": [],
+    "output_var": "List Extraction and Synthesis",
+    "example": {
+      "example_problem": "What are the specific items listed under the system objectives?",
+      "solution_steps": [
+        "Read the content under the System Objectives section.",
+        "Identify key phrases such as 'Resource allocation', 'Multi-batch scheduling', etc.",
+        "Compile these into a structured list: Resource optimization, Incremental scheduling, Strategic scheduling, Third-party integration, Legality assurance."
+      ],
+      "final_answer": "The list includes: 资源最优分配, 多批次增量调度, 策略化排班, 三方运力整合, 方案合法性保障."
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_f01da2",
+    "template_name": "Module Localization",
+    "description": "Locating the relevant section or module within a high-level architectural overview.",
+    "target_source": "",
+    "reason_flow": [
+      "Parse the query to identify the target module name.",
+      "Scan the top-level architectural diagrams or module relationship sections.",
+      "Pinpoint the specific section ID or title corresponding to the target module."
+    ],
+    "input_vars": [],
+    "output_var": "Module Localization",
+    "example": {
+      "example_problem": "Where is the 'User Authentication' module located in the system architecture?",
+      "solution_steps": [
+        "Identify 'User Authentication' as the target.",
+        "Navigate to 'System Architecture Overview - Module Relationships'.",
+        "Locate the 'User Authentication' block within the diagram."
+      ],
+      "final_answer": "The 'User Authentication' module is located within the 'Security Layer' of the system architecture."
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_f9e73c",
+    "template_name": "Component Enumeration and Description",
+    "description": "Extracting a list of sub-components (classes, functions) and their specific roles or scenarios from a detailed definition section.",
+    "target_source": "",
+    "reason_flow": [
+      "Access the detailed section for the located module.",
+      "Extract the enumeration of sub-components (e.g., class names).",
+      "Map each sub-component to its functional description or application scenario.",
+      "Format the mapping into a list or summary."
+    ],
+    "input_vars": [],
+    "output_var": "Component Enumeration and Description",
+    "example": {
+      "example_problem": "What are the specific algorithms included in the 'Sorting Module' and when are they used?",
+      "solution_steps": [
+        "Navigate to the 'Sorting Module' detailed specification section.",
+        "Retrieve the list of algorithms: QuickSort, MergeSort, BubbleSort.",
+        "Retrieve the scenario for each: QuickSort for large datasets, MergeSort for linked lists, BubbleSort for nearly sorted small datasets."
+      ],
+      "final_answer": "The Sorting Module includes QuickSort (large datasets), MergeSort (linked lists), and BubbleSort (small, nearly sorted datasets)."
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_4f727f",
+    "template_name": "Entity Attribute Retrieval",
+    "description": "Retrieving a specific fact or attribute about a known entity from knowledge base.",
+    "target_source": "",
+    "reason_flow": [
+      "Identify the subject entity.",
+      "Identify the specific attribute or relation being queried.",
+      "Retrieve the value associated with that attribute."
+    ],
+    "input_vars": [],
+    "output_var": "",
+    "example": {
+      "example_problem": "星巴克的总部位于哪个城市？",
+      "solution_steps": [
+        "Subject: Starbucks. Attribute: Headquarters location (city).",
+        "Retrieve known fact: Starbucks was founded and is headquartered in Seattle.",
+        "Value: Seattle."
+      ],
+      "final_answer": "西雅图"
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_1bce16",
+    "template_name": "Geographical Hierarchy Mapping",
+    "description": "Mapping a specific location to its parent geographical region.",
+    "target_source": "",
+    "reason_flow": [
+      "Identify the specific location (e.g., city).",
+      "Identify the target parent region type (e.g., state, country).",
+      "Determine the parent region that contains the specific location."
+    ],
+    "input_vars": [],
+    "output_var": "",
+    "example": {
+      "example_problem": "西雅图位于哪个州？",
+      "solution_steps": [
+        "Specific location: Seattle.",
+        "Target region: State.",
+        "Geographical knowledge: Seattle is a major city in the northwestern United States, specifically in Washington."
+      ],
+      "final_answer": "华盛顿州"
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_cab92c",
+    "template_name": "Location Attribute Retrieval",
+    "description": "Identifying a specific characteristic, event, or performance associated with a known location.",
+    "target_source": "",
+    "reason_flow": [
+      "Identify the target location.",
+      "Query for famous attributes or events at this location.",
+      "Return the specific attribute requested."
+    ],
+    "input_vars": [],
+    "output_var": "",
+    "example": {
+      "example_problem": "派克市场以什么表演而闻名？",
+      "solution_steps": [
+        "Identify location: 'Pike Place Market'.",
+        "Retrieve famous attributes: Known for the 'flying fish' demonstration by fishmongers.",
+        "State the performance."
+      ],
+      "final_answer": "飞鱼表演"
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  }
+]
