@@ -1,0 +1,29 @@
+[
+  {
+    "template_id": "TID_0a0296",
+    "template_name": "Entity State Lookup and Interpretation",
+    "description": "Retrieving the specific state or attribute of an entity from a data source and interpreting that state to answer status-related or causal questions (e.g., explaining why an action was or was not taken).",
+    "target_source": "driver_schedule",
+    "reason_flow": [
+      "Parse the entity identifier from the input.",
+      "Select the appropriate data source (table, list, schedule).",
+      "Perform a lookup or filter operation for the entity.",
+      "Extract the specific status attribute.",
+      "Interpret the status attribute in the context of the original query to determine its impact or provide a causal explanation."
+    ],
+    "input_vars": [],
+    "output_var": "Entity State Lookup",
+    "example": {
+      "example_problem": " 为什么没有给 liguang185 安排任务 ",
+      "solution_steps": [
+        "Step 1 [target: driver_schedule]: 查询司机 liguang185 的排班状态 — filter",
+        "Step 2 [reasoning]: 查询结果显示该司机在司机排班中是休息",
+        "Step 3 [inference]: 因为司机状态为休息，所以无法安排任务"
+      ],
+      "final_answer": " 因为该司机在司机排班中是休息，所以没有安排任务 "
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 1
+  }
+]

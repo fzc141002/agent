@@ -1,0 +1,330 @@
+[
+  {
+    "question": "为什么没有给 wangzhongyun5 安排任务？",
+    "category": "任务分配",
+    "entities": {
+      "driver": "wangzhongyun5",
+      "driver_name": "王中云"
+    },
+    "answer_hint": "司机没有绑定车辆；方案存在问题（缺少线路编码）",
+    "priority": 5
+  },
+  {
+    "question": "为什么没有给 liguang185 安排任务？",
+    "category": "任务分配",
+    "entities": {
+      "driver": "liguang185",
+      "driver_name": "李广"
+    },
+    "answer_hint": "司机没有绑定车辆；方案存在问题（缺少线路编码）",
+    "priority": 5
+  },
+  {
+    "question": "为什么没有给 zhangliang337 安排任务？",
+    "category": "任务分配",
+    "entities": {
+      "driver": "zhangliang337",
+      "driver_name": "张亮"
+    },
+    "answer_hint": "司机没有绑定车辆；方案存在问题（缺少线路编码）",
+    "priority": 5
+  },
+  {
+    "question": "为什么没有给 songdengfeng1 安排任务？",
+    "category": "任务分配",
+    "entities": {
+      "driver": "songdengfeng1",
+      "driver_name": "宋登峰"
+    },
+    "answer_hint": "司机没有绑定车辆；方案存在问题（缺少线路编码）",
+    "priority": 5
+  },
+  {
+    "question": "为什么没有给 wuhaimeng.5 安排任务？",
+    "category": "任务分配",
+    "entities": {
+      "driver": "wuhaimeng.5",
+      "driver_name": "武海蒙"
+    },
+    "answer_hint": "司机没有绑定车辆；方案存在问题（缺少线路编码）",
+    "priority": 5
+  },
+  {
+    "question": "为什么 zhangkun11 的方案缺少线路编码？",
+    "category": "异常情况",
+    "entities": {
+      "driver": "zhangkun11"
+    },
+    "answer_hint": "方案数据不完整，需要检查上游数据源或配置问题",
+    "priority": 4
+  },
+  {
+    "question": "为什么 weizhangfeng 的方案缺少线路编码？",
+    "category": "异常情况",
+    "entities": {
+      "driver": "weizhangfeng"
+    },
+    "answer_hint": "方案数据不完整，需要检查上游数据源或配置问题",
+    "priority": 4
+  },
+  {
+    "question": "为什么 qiaojinhan 的方案缺少线路编码？",
+    "category": "异常情况",
+    "entities": {
+      "driver": "qiaojinhan"
+    },
+    "answer_hint": "方案数据不完整，需要检查上游数据源或配置问题",
+    "priority": 4
+  },
+  {
+    "question": "为什么 zhangchuanyin 的方案缺少线路编码？",
+    "category": "异常情况",
+    "entities": {
+      "driver": "zhangchuanyin"
+    },
+    "answer_hint": "方案数据不完整，需要检查上游数据源或配置问题",
+    "priority": 4
+  },
+  {
+    "question": "为什么 wangjia891 的方案缺少线路编码？",
+    "category": "异常情况",
+    "entities": {
+      "driver": "wangjia891"
+    },
+    "answer_hint": "方案数据不完整，需要检查上游数据源或配置问题",
+    "priority": 4
+  },
+  {
+    "question": "为什么 chengbingbing8 的方案缺少线路编码？",
+    "category": "异常情况",
+    "entities": {
+      "driver": "chengbingbing8"
+    },
+    "answer_hint": "方案数据不完整，需要检查上游数据源或配置问题",
+    "priority": 4
+  },
+  {
+    "question": "为什么 zhanglaolao 的方案缺少线路编码？",
+    "category": "异常情况",
+    "entities": {
+      "driver": "zhanglaolao"
+    },
+    "answer_hint": "方案数据不完整，需要检查上游数据源或配置问题",
+    "priority": 4
+  },
+  {
+    "question": "为什么 zhuxuexi 的方案缺少线路编码？",
+    "category": "异常情况",
+    "entities": {
+      "driver": "zhuxuexi"
+    },
+    "answer_hint": "方案数据不完整，需要检查上游数据源或配置问题",
+    "priority": 4
+  },
+  {
+    "question": "为什么 wangzhongyun5 的方案缺少线路编码？",
+    "category": "异常情况",
+    "entities": {
+      "driver": "wangzhongyun5"
+    },
+    "answer_hint": "方案数据不完整，需要检查上游数据源或配置问题",
+    "priority": 4
+  },
+  {
+    "question": "为什么 liguang185 的方案缺少线路编码？",
+    "category": "异常情况",
+    "entities": {
+      "driver": "liguang185"
+    },
+    "answer_hint": "方案数据不完整，需要检查上游数据源或配置问题",
+    "priority": 4
+  },
+  {
+    "question": "为什么 liguiqing5 的方案缺少线路编码？",
+    "category": "异常情况",
+    "entities": {
+      "driver": "liguiqing5"
+    },
+    "answer_hint": "方案数据不完整，需要检查上游数据源或配置问题",
+    "priority": 4
+  },
+  {
+    "question": "为什么 ningjiancheng 的方案缺少线路编码？",
+    "category": "异常情况",
+    "entities": {
+      "driver": "ningjiancheng"
+    },
+    "answer_hint": "方案数据不完整，需要检查上游数据源或配置问题",
+    "priority": 4
+  },
+  {
+    "question": "为什么 shenjinlong6 的方案缺少线路编码？",
+    "category": "异常情况",
+    "entities": {
+      "driver": "shenjinlong6"
+    },
+    "answer_hint": "方案数据不完整，需要检查上游数据源或配置问题",
+    "priority": 4
+  },
+  {
+    "question": "为什么 zhangliang337 的方案缺少线路编码？",
+    "category": "异常情况",
+    "entities": {
+      "driver": "zhangliang337"
+    },
+    "answer_hint": "方案数据不完整，需要检查上游数据源或配置问题",
+    "priority": 4
+  },
+  {
+    "question": "为什么 qiaojiyang1 的方案缺少线路编码？",
+    "category": "异常情况",
+    "entities": {
+      "driver": "qiaojiyang1"
+    },
+    "answer_hint": "方案数据不完整，需要检查上游数据源或配置问题",
+    "priority": 4
+  },
+  {
+    "question": "为什么 gongsongdong1 的方案缺少线路编码？",
+    "category": "异常情况",
+    "entities": {
+      "driver": "gongsongdong1"
+    },
+    "answer_hint": "方案数据不完整，需要检查上游数据源或配置问题",
+    "priority": 4
+  },
+  {
+    "question": "为什么 zhangzhen162 的方案缺少线路编码？",
+    "category": "异常情况",
+    "entities": {
+      "driver": "zhangzhen162"
+    },
+    "answer_hint": "方案数据不完整，需要检查上游数据源或配置问题",
+    "priority": 4
+  },
+  {
+    "question": "为什么 huyong44 的方案缺少线路编码？",
+    "category": "异常情况",
+    "entities": {
+      "driver": "huyong44"
+    },
+    "answer_hint": "方案数据不完整，需要检查上游数据源或配置问题",
+    "priority": 4
+  },
+  {
+    "question": "为什么 wangfei670 的方案缺少线路编码？",
+    "category": "异常情况",
+    "entities": {
+      "driver": "wangfei670"
+    },
+    "answer_hint": "方案数据不完整，需要检查上游数据源或配置问题",
+    "priority": 4
+  },
+  {
+    "question": "为什么 songdengfeng1 的方案缺少线路编码？",
+    "category": "异常情况",
+    "entities": {
+      "driver": "songdengfeng1"
+    },
+    "answer_hint": "方案数据不完整，需要检查上游数据源或配置问题",
+    "priority": 4
+  },
+  {
+    "question": "为什么 gaobaolin1 的方案缺少线路编码？",
+    "category": "异常情况",
+    "entities": {
+      "driver": "gaobaolin1"
+    },
+    "answer_hint": "方案数据不完整，需要检查上游数据源或配置问题",
+    "priority": 4
+  },
+  {
+    "question": "为什么 zhangdongxu41 的方案缺少线路编码？",
+    "category": "异常情况",
+    "entities": {
+      "driver": "zhangdongxu41"
+    },
+    "answer_hint": "方案数据不完整，需要检查上游数据源或配置问题",
+    "priority": 4
+  },
+  {
+    "question": "为什么 chenchen585 的方案缺少线路编码？",
+    "category": "异常情况",
+    "entities": {
+      "driver": "chenchen585"
+    },
+    "answer_hint": "方案数据不完整，需要检查上游数据源或配置问题",
+    "priority": 4
+  },
+  {
+    "question": "为什么 lixinxiang.1 的方案缺少线路编码？",
+    "category": "异常情况",
+    "entities": {
+      "driver": "lixinxiang.1"
+    },
+    "answer_hint": "方案数据不完整，需要检查上游数据源或配置问题",
+    "priority": 4
+  },
+  {
+    "question": "为什么 lihui.1034 的方案缺少线路编码？",
+    "category": "异常情况",
+    "entities": {
+      "driver": "lihui.1034"
+    },
+    "answer_hint": "方案数据不完整，需要检查上游数据源或配置问题",
+    "priority": 4
+  },
+  {
+    "question": "为什么 wuhaimeng.5 的方案缺少线路编码？",
+    "category": "异常情况",
+    "entities": {
+      "driver": "wuhaimeng.5"
+    },
+    "answer_hint": "方案数据不完整，需要检查上游数据源或配置问题",
+    "priority": 4
+  },
+  {
+    "question": "为什么 zhanglei.1872 的方案缺少线路编码？",
+    "category": "异常情况",
+    "entities": {
+      "driver": "zhanglei.1872"
+    },
+    "answer_hint": "方案数据不完整，需要检查上游数据源或配置问题",
+    "priority": 4
+  },
+  {
+    "question": "为什么 xiadandan.8 的方案缺少线路编码？",
+    "category": "异常情况",
+    "entities": {
+      "driver": "xiadandan.8"
+    },
+    "answer_hint": "方案数据不完整，需要检查上游数据源或配置问题",
+    "priority": 4
+  },
+  {
+    "question": "为什么 wushuang.167 的方案缺少线路编码？",
+    "category": "异常情况",
+    "entities": {
+      "driver": "wushuang.167"
+    },
+    "answer_hint": "方案数据不完整，需要检查上游数据源或配置问题",
+    "priority": 4
+  },
+  {
+    "question": "为什么 zhangkun11 有任务而 wangzhongyun5 没有？",
+    "category": "对比分析",
+    "entities": {
+      "driver1": "zhangkun11",
+      "driver2": "wangzhongyun5"
+    },
+    "answer_hint": "",
+    "priority": 4
+  },
+  {
+    "question": "当天的任务分配是否存在工作量不均衡的问题？",
+    "category": "资源约束",
+    "entities": {},
+    "answer_hint": "任务量范围: 16 - 40",
+    "priority": 3
+  }
+]

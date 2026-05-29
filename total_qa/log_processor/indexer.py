@@ -63,6 +63,22 @@ class LogIndexer:
         # 解析日志
         entities = list(self._parser.parse_file_iter(log_path))
 
+        # 建立 groupCode -> workTime1Json 映射
+        group_time_map: dict[str, dict] = {}
+        for entity in entities:
+            if entity.entity_type in ["work_group", "driver"]:
+                code = entity.fields.get("groupCode")
+                work_time = entity.fields.get("workTime1Json")
+                if code and work_time and code not in group_time_map:
+                    group_time_map[code] = work_time
+
+        # 给相同 groupCode 的实体补充 workTime1Json
+        for entity in entities:
+            if entity.entity_type in ["work_group", "driver"]:
+                code = entity.fields.get("groupCode")
+                if code and code in group_time_map and not entity.fields.get("workTime1Json"):
+                    entity.fields["workTime1Json"] = group_time_map[code]
+
         # 按类型分组并索引
         counts: dict[str, int] = {}
 

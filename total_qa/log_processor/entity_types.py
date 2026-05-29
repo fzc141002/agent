@@ -20,6 +20,40 @@ class EntityTypeConfig:
 # ── 实体类型注册表 ─────────────────────────────────────────────────────
 
 ENTITY_TYPE_REGISTRY: dict[str, EntityTypeConfig] = {
+    # 任务块/静态方案
+    "task_block": EntityTypeConfig(
+        name="task_block",
+        dto_pattern="StaticVehicleDispatchingPlanVoData(",
+        key_fields=[
+            "id",                   # 任务块ID
+            "beginNodeCode",        # 起始站点编码
+            "beginNodeName",        # 起始站点名称
+            "endNodeCode",          # 目的站点编码
+            "endNodeName",          # 目的站点名称
+            "planDepartTime",       # 计划发车时间
+            "planArriveTime",       # 计划到达时间
+            "realDepartTime",       # 实际发车时间
+            "realArriveTime",       # 实际到达时间
+            "transType",            # 运输类型
+            "businessType",         # 业务类型
+            "vehicleNumber",        # 车牌号
+            "vehicleType",          # 车型
+            "carrierType",          # 承运类型 (1=自营, 2=三方)
+            "carrierDriverCode",    # 司机编码
+            "carrierTeamCode",      # 车队编码
+            "routeLineCode",        # 线路编码
+            "departWave",           # 发车波次
+            "needInfoList",         # 关联需求列表
+        ],
+        description="任务块/静态方案，包含起止站点、时间、车辆司机等信息",
+        related_questions=[
+            "某个任务块的详细信息",
+            "任务块从哪里到哪里",
+            "任务块分配给了哪个司机",
+            "任务块使用什么车辆",
+        ],
+    ),
+
     # 司机信息
     "driver": EntityTypeConfig(
         name="driver",
@@ -30,8 +64,10 @@ ENTITY_TYPE_REGISTRY: dict[str, EntityTypeConfig] = {
             "scheduleDate",     # 排班日期
             "workGroup",        # 班次信息 (groupName=休息 表示休息)
             "groupName",        # 班次名称
+            "groupCode",        # 班次编码
             "attendanceStatus", # 出勤状态
             "vehicleNumberList",# 绑定车辆
+            "workTime1Json",    # 班次时间配置
         ],
         description="司机排班信息，包含司机编码、姓名、排班状态等",
         related_questions=[
@@ -93,6 +129,7 @@ ENTITY_TYPE_REGISTRY: dict[str, EntityTypeConfig] = {
             "deptName",         # 部门名称
             "startTime",        # 开始时间
             "endTime",          # 结束时间
+            "workTime1Json",    # 班次时间配置 JSON
         ],
         description="班次信息，包含班次名称、时间范围等",
         related_questions=[
@@ -134,6 +171,43 @@ ENTITY_TYPE_REGISTRY: dict[str, EntityTypeConfig] = {
         related_questions=[
             "有哪些待分配的需求",
             "需求的状态是什么",
+        ],
+    ),
+
+    # 司机累积里程信息（从特殊日志行解析）
+    "driver_mileage": EntityTypeConfig(
+        name="driver_mileage",
+        dto_pattern="司机的累积里程为",  # 特殊模式：xxx司机的累积里程为xxx
+        key_fields=[
+            "driverCode",       # 司机编码
+            "cumulativeMileage",# 累积里程
+            "workDays",         # 出勤天数
+            "dailyAvgMileage",  # 日均累积里程
+        ],
+        description="司机累积里程信息，用于里程均衡分析",
+        related_questions=[
+            "司机的累积里程是多少",
+            "里程排名",
+            "为什么分配长距离任务",
+        ],
+    ),
+
+    # 司机任务分配信息（包含本次分配任务总里程）
+    "driver_assignment": EntityTypeConfig(
+        name="driver_assignment",
+        dto_pattern="本次分配任务总里程",  # 特殊模式
+        key_fields=[
+            "driverCode",           # 司机编码
+            "taskCount",            # 任务数量
+            "cumulativeMileage",    # 累积里程
+            "workDays",             # 出勤天数
+            "dailyAvgMileage",      # 日均里程
+            "assignedMileage",      # 本次分配任务总里程
+        ],
+        description="司机任务分配详情，包含本次分配的里程信息",
+        related_questions=[
+            "司机本次分配了多少里程",
+            "任务分配详情",
         ],
     ),
 }

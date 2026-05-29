@@ -23,35 +23,35 @@ logger = logging.getLogger(__name__)
 
 # ── 模板更新 Prompt (论文 Figure 17) ─────────────────────────────────
 
-SYSTEM_PROMPT_UPDATE = """Role. You will edit a reasoning template based on the FEEDBACK.
+SYSTEM_PROMPT_UPDATE = """角色：你将根据反馈编辑一个推理模板。
 
-Output constraints:
-• Return ONLY a valid JSON object matching the SCHEMA below.
-• No markdown, no extra text. Use double quotes for all keys/strings.
+输出约束：
+• 仅返回符合下方 SCHEMA 的有效 JSON 对象。
+• 不要使用 markdown，不要有额外文本。所有键和字符串都使用双引号。
 
 SCHEMA:
-{
-  "template_id": "string",
-  "template_name": "string",
-  "description": "string",
-  "target_source": "string",
-  "reason_flow": ["string", "..."],
-  "input_vars": ["string", "..."],
-  "output_var": "string",
-  "example": {
-    "example_problem": "string",
-    "solution_steps": ["string", "..."],
-    "final_answer": "string"
-  }
-}
+{{
+  "template_id": "字符串",
+  "template_name": "中文名称",
+  "description": "中文描述",
+  "target_source": "数据源名称",
+  "reason_flow": ["中文推理步骤1", "中文推理步骤2", "..."],
+  "input_vars": ["输入变量1", "..."],
+  "output_var": "输出变量",
+  "example": {{
+    "example_problem": "中文示例问题",
+    "solution_steps": ["中文解决步骤1", "..."],
+    "final_answer": "中文最终答案"
+  }}
+}}
 
-Current Template:
+当前模板：
 {template_json}
 
-FEEDBACK:
+反馈：
 {feedback}
 
-Instruction. Revise the template to address the FEEDBACK while preserving reusable structure and staying within the SCHEMA. Respond only with the JSON object."""
+指令：根据反馈修订模板，同时保持可复用的结构并符合 SCHEMA 格式。仅返回 JSON 对象。"""
 
 
 class TemplateUpdater:
@@ -173,8 +173,8 @@ class TemplateUpdater:
 
         add_instruction = (
             f"{template.feedback}\n\n"
-            "Create a NEW variant of this template that addresses the coordination issue. "
-            "The original template should remain unchanged. Give the new variant a different template_id and name."
+            "请创建一个新的模板变体来解决上述协调问题。"
+            "原模板保持不变。新变体需要有不同的 template_id 和名称（使用中文）。"
         )
 
         user_prompt = SYSTEM_PROMPT_UPDATE.format(

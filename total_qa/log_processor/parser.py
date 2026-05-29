@@ -138,6 +138,20 @@ class LogParser:
             if not config:
                 continue
 
+            # 特殊处理 driver_mileage（非 DTO 格式）
+            if entity_type == "driver_mileage":
+                parsed = self._extract_driver_mileage(line, line_num)
+                if parsed:
+                    entities.append(parsed)
+                continue
+
+            # 特殊处理 driver_assignment（非 DTO 格式）
+            if entity_type == "driver_assignment":
+                parsed = self._extract_driver_assignment(line, line_num)
+                if parsed:
+                    entities.append(parsed)
+                continue
+
             pattern = self._entity_patterns[entity_type]
             if pattern.search(line):
                 # 找到匹配，提取实体字段
@@ -215,6 +229,7 @@ class LogParser:
                 (r"nodeCode=(\w+)", "nodeCode"),
                 (r"nodeName=([^,\)]+)", "nodeName"),
             ],
+            "work_group": [],
         }
 
         rules = nested_rules.get(entity_type, [])
@@ -228,26 +243,79 @@ class LogParser:
                 if match and target_field not in result:
                     result[target_field] = match.group(1)
 
+        # 特殊处理 workTime1Json (JSON 可能包含嵌套结构)
+        for field_name, field_value in fields.items():
+            if not isinstance(field_value, str):
+                continue
+            if "workTime1Json=" in field_value:
+                json_value = self._extract_json_field(field_value, "workTime1Json")
+                if json_value:
+                    result["workTime1Json"] = json_value
+
         return result
+
+    def _extract_json_field(self, text: str, field_name: str) -> dict | None:
+        """从文本中提取 JSON 字段值"""
+        # 找到字段开始位置
+        start_marker = f"{field_name}={{"
+        start_idx = text.find(start_marker)
+        if start_idx == -1:
+            return None
+
+        # 从 { 开始匹配
+        brace_start = start_idx + len(field_name) + 1  # 指向 {
+        depth = 0
+        json_end = brace_start
+
+        for i in range(brace_start, len(text)):
+            char = text[i]
+            if char == "{":
+                depth += 1
+            elif char == "}":
+                depth -= 1
+                if depth == 0:
+                    json_end = i + 1
+                    break
+
+        if json_end > brace_start:
+            json_str = text[brace_start:json_end]  # 只包含 { }
+            try:
+                return json.loads(json_str)
+            except json.JSONDecodeError:
+                return None
+
+        return None
 
     def _extract_dto_content(self, line: str, start_idx: int) -> str | None:
         """提取 DTO 括号内的内容"""
         if line[start_idx] != "(":
             return None
 
-        depth = 1
-        idx = start_idx + 1
+        depth = 0  # 括号深度
+        brace_depth = 0  # 花括号深度 (JSON)
+        idx = start_idx
         content_chars = []
 
-        while idx < len(line) and depth > 0:
+        while idx < len(line):
             char = line[idx]
-            if char == "(":
+            if char == "(" and brace_depth == 0:
                 depth += 1
-            elif char == ")":
+                if depth > 1:  # 不记录第一个 (
+                    content_chars.append(char)
+            elif char == ")" and brace_depth == 0:
                 depth -= 1
                 if depth == 0:
                     break
-            content_chars.append(char)
+                content_chars.append(char)
+            elif char == "{":
+                brace_depth += 1
+                content_chars.append(char)
+            elif char == "}":
+                brace_depth -= 1
+                content_chars.append(char)
+            else:
+                if depth > 0:
+                    content_chars.append(char)
             idx += 1
 
         return "".join(content_chars) if depth == 0 else None
@@ -257,13 +325,14 @@ class LogParser:
         解析 DTO 字段
 
         格式: fieldName=value, fieldName2=value2, ...
-        注意: value 可能包含嵌套的 DTO
+        注意: value 可能包含嵌套的 DTO 或 JSON
         """
         fields: dict[str, Any] = {}
         current_field = ""
         current_value = ""
         depth = 0
         in_value = False
+        in_json = False
 
         i = 0
         while i < len(content):
@@ -273,15 +342,21 @@ class LogParser:
                 in_value = True
                 i += 1
                 continue
-            elif char == "(":
+            elif char == "(" and not in_json:
                 depth += 1
                 if in_value:
                     current_value += char
-            elif char == ")":
+            elif char == ")" and not in_json:
                 depth -= 1
                 if in_value:
                     current_value += char
-            elif char == "," and depth == 0:
+            elif char == "{" and in_value:
+                in_json = True
+                current_value += char
+            elif char == "}" and in_json:
+                current_value += char
+                in_json = False
+            elif char == "," and depth == 0 and not in_json:
                 # 字段结束
                 if current_field.strip():
                     fields[current_field.strip()] = self._clean_value(current_value.strip())
@@ -317,6 +392,13 @@ class LogParser:
         if value.lower() == "false":
             return False
 
+        # 尝试解析 JSON (用于 workTime1Json 等字段)
+        if value.startswith("{") and value.endswith("}"):
+            try:
+                return json.loads(value)
+            except json.JSONDecodeError:
+                pass
+
         # 尝试数字
         try:
             if "." in value:
@@ -336,9 +418,77 @@ class LogParser:
             "work_group": "groupCode",
             "node": "nodeCode",
             "need": "transNeedCode",
+            "driver_mileage": "driverCode",
+            "driver_assignment": "driverCode",
         }
         id_field = id_fields.get(entity_type, "id")
         return str(fields.get(id_field, "unknown"))
+
+    def _extract_driver_mileage(self, line: str, line_num: int) -> ParsedEntity | None:
+        """
+        从日志行中提取司机累积里程信息
+
+        格式: xxx司机的累积里程为727.0 出勤天数为4 日均累积里程 181
+        """
+        # 匹配模式：司机编码 + 累积里程 + 出勤天数 + 日均里程
+        pattern = re.compile(
+            r"(\w+)司机的累积里程为([\d.]+)\s+出勤天数为(\d+)\s+日均累积里程\s+([\d.]+)"
+        )
+        match = pattern.search(line)
+        if match:
+            driver_code = match.group(1)
+            cumulative_mileage = float(match.group(2))
+            work_days = int(match.group(3))
+            daily_avg = float(match.group(4))
+
+            return ParsedEntity(
+                entity_type="driver_mileage",
+                entity_id=driver_code,
+                fields={
+                    "driverCode": driver_code,
+                    "cumulativeMileage": cumulative_mileage,
+                    "workDays": work_days,
+                    "dailyAvgMileage": daily_avg,
+                },
+                source_line=line[:500],
+                line_number=line_num,
+            )
+        return None
+
+    def _extract_driver_assignment(self, line: str, line_num: int) -> ParsedEntity | None:
+        """
+        从日志行中提取司机任务分配信息
+
+        格式: 司机 xxx 任务数量 x 累积里程xxx 出勤天数x 日均里程xxx 本次分配任务总里程 xxx
+        """
+        # 匹配模式
+        pattern = re.compile(
+            r"司机\s+(\w+)\s+任务数量\s+(\d+)\s+累积里程([\d.]+)\s+出勤天数(\d+)\s+日均里程([\d.]+)\s+本次分配任务总里程\s+([\d.]+)"
+        )
+        match = pattern.search(line)
+        if match:
+            driver_code = match.group(1)
+            task_count = int(match.group(2))
+            cumulative_mileage = float(match.group(3))
+            work_days = int(match.group(4))
+            daily_avg = float(match.group(5))
+            assigned_mileage = float(match.group(6))
+
+            return ParsedEntity(
+                entity_type="driver_assignment",
+                entity_id=driver_code,
+                fields={
+                    "driverCode": driver_code,
+                    "taskCount": task_count,
+                    "cumulativeMileage": cumulative_mileage,
+                    "workDays": work_days,
+                    "dailyAvgMileage": daily_avg,
+                    "assignedMileage": assigned_mileage,
+                },
+                source_line=line[:500],
+                line_number=line_num,
+            )
+        return None
 
 
 def parse_log_to_json(
@@ -370,6 +520,21 @@ def parse_log_to_json(
             "line_number": entity.line_number,
             "fields": entity.fields,
         })
+
+    # 建立 groupCode -> workTime1Json 映射
+    group_time_map: dict[str, dict] = {}
+    for item in grouped.get("work_group", []):
+        code = item["fields"].get("groupCode")
+        work_time = item["fields"].get("workTime1Json")
+        if code and work_time and code not in group_time_map:
+            group_time_map[code] = work_time
+
+    # 给所有相同 groupCode 的实体补充 workTime1Json
+    for entity_type in ["work_group", "driver"]:
+        for item in grouped.get(entity_type, []):
+            code = item["fields"].get("groupCode")
+            if code and code in group_time_map and not item["fields"].get("workTime1Json"):
+                item["fields"]["workTime1Json"] = group_time_map[code]
 
     # 去重
     for entity_type in grouped:

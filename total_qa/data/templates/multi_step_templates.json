@@ -1,0 +1,313 @@
+[
+  {
+    "template_id": "TID_1d1eb0",
+    "template_name": "司机任务数量查询模板",
+    "description": "多步查询：司机任务数量查询",
+    "target_source": "driver,task",
+    "query_steps": [
+      {
+        "action": "query",
+        "entity_type": "driver",
+        "field_name": "driverCode",
+        "field_value": "{driverCode}",
+        "description": "根据司机编码查询司机信息"
+      },
+      {
+        "action": "query",
+        "entity_type": "task",
+        "field_name": "driverCode",
+        "field_value": "{driverCode}",
+        "description": "查询司机的所有任务"
+      },
+      {
+        "action": "count",
+        "description": "统计任务数量"
+      }
+    ],
+    "input_vars": ["driverCode", "driverName"],
+    "output_var": "task_count",
+    "examples": [
+      "张东续被分配了多少个任务？",
+      "乔继洋被分配了多少个任务？",
+      "高保林被分配了多少个任务？"
+    ],
+    "score": 4,
+    "hit_count": 4,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_9e6dd5",
+    "template_name": "司机无任务原因查询模板",
+    "description": "多步查询：司机无任务原因查询",
+    "target_source": "task_block,driver,task",
+    "query_steps": [
+      {
+        "action": "query",
+        "entity_type": "driver",
+        "field_name": "driverCode",
+        "field_value": "{driverCode}",
+        "description": "根据司机编码查询司机信息"
+      },
+      {
+        "action": "extract",
+        "field_name": "groupName",
+        "description": "获取班次状态"
+      },
+      {
+        "action": "query",
+        "entity_type": "task",
+        "field_name": "driverCode",
+        "field_value": "{driverCode}",
+        "description": "查询任务分配"
+      },
+      {
+        "action": "query",
+        "entity_type": "task_block",
+        "field_name": "carrierDriverCode",
+        "field_value": "{driverCode}",
+        "description": "查询任务块分配"
+      }
+    ],
+    "input_vars": ["driverCode", "driverName"],
+    "output_var": "result",
+    "examples": [
+      "张亮为什么没有任务？",
+      "武海蒙为什么没有任务？"
+    ],
+    "score": 1,
+    "hit_count": 1,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_80c28b",
+    "template_name": "任务司机查询模板",
+    "description": "多步查询：任务司机查询",
+    "target_source": "task,driver",
+    "query_steps": [
+      {
+        "action": "query",
+        "entity_type": "task",
+        "field_name": "proposalCode",
+        "field_value": "{proposalCode}",
+        "description": "根据任务编码查询任务"
+      },
+      {
+        "action": "extract",
+        "field_name": "transportResource.carrierDriverCode",
+        "description": "提取司机编码"
+      },
+      {
+        "action": "query",
+        "entity_type": "driver",
+        "field_name": "driverCode",
+        "field_value": "{driverCode}",
+        "description": "查询司机信息"
+      }
+    ],
+    "input_vars": ["proposalCode", "driverCode"],
+    "output_var": "driverName",
+    "examples": [
+      "PB26052539552308分配给了哪个司机？",
+      "PB26052539547278分配给了哪个司机？",
+      "PB26052539546001分配给了哪个司机？"
+    ],
+    "score": 4,
+    "hit_count": 4,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_0c6248",
+    "template_name": "司机任务详情查询模板",
+    "description": "多步查询：司机任务详情查询",
+    "target_source": "driver,task_block",
+    "query_steps": [
+      {
+        "action": "query",
+        "entity_type": "driver",
+        "field_name": "driverCode",
+        "field_value": "{driverCode}",
+        "description": "根据司机编码查询司机信息"
+      },
+      {
+        "action": "query",
+        "entity_type": "task_block",
+        "field_name": "carrierDriverCode",
+        "field_value": "{driverCode}",
+        "description": "查询司机的所有任务块"
+      }
+    ],
+    "input_vars": ["driverCode", "driverName"],
+    "output_var": "task_block_list",
+    "examples": [
+      "张东续被分配了哪些任务？",
+      "乔继洋被分配了哪些任务？",
+      "高保林被分配了哪些任务？"
+    ],
+    "score": 4,
+    "hit_count": 4,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_41cb73",
+    "template_name": "任务块司机查询模板",
+    "description": "多步查询：任务块司机查询",
+    "target_source": "task_block,driver",
+    "query_steps": [
+      {
+        "action": "query",
+        "entity_type": "task_block",
+        "field_name": "id",
+        "field_value": "{blockId}",
+        "description": "根据ID查询任务块"
+      },
+      {
+        "action": "extract",
+        "field_name": "carrierDriverCode",
+        "description": "提取司机编码"
+      },
+      {
+        "action": "query",
+        "entity_type": "driver",
+        "field_name": "driverCode",
+        "field_value": "{driverCode}",
+        "description": "查询司机信息"
+      }
+    ],
+    "input_vars": ["blockId", "driverCode"],
+    "output_var": "driverName",
+    "examples": [
+      "任务块6116538分配给了哪个司机？",
+      "任务块6094728分配给了哪个司机？",
+      "任务块6094729分配给了哪个司机？"
+    ],
+    "score": 4,
+    "hit_count": 4,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_25eb8e",
+    "template_name": "任务块线路查询模板",
+    "description": "多步查询：任务块线路查询",
+    "target_source": "task_block",
+    "query_steps": [
+      {
+        "action": "query",
+        "entity_type": "task_block",
+        "field_name": "id",
+        "field_value": "{blockId}",
+        "description": "根据ID查询任务块"
+      },
+      {
+        "action": "extract",
+        "field_name": "beginNodeName,endNodeName",
+        "description": "提取起止站点"
+      }
+    ],
+    "input_vars": ["blockId"],
+    "output_var": "route",
+    "examples": [
+      "任务块6116538从哪里到哪里？",
+      "任务块6094728从哪里到哪里？",
+      "任务块6094729从哪里到哪里？"
+    ],
+    "score": 4,
+    "hit_count": 4,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_05e5c7",
+    "template_name": "任务块车辆查询模板",
+    "description": "多步查询：任务块车辆查询",
+    "target_source": "task_block",
+    "query_steps": [
+      {
+        "action": "query",
+        "entity_type": "task_block",
+        "field_name": "id",
+        "field_value": "{blockId}",
+        "description": "根据ID查询任务块"
+      },
+      {
+        "action": "extract",
+        "field_name": "vehicleNumber,vehicleTypeName",
+        "description": "提取车辆信息"
+      }
+    ],
+    "input_vars": ["blockId"],
+    "output_var": "vehicle",
+    "examples": [
+      "任务块6116538使用什么车辆？",
+      "任务块6094728使用什么车辆？",
+      "任务块6094729使用什么车辆？"
+    ],
+    "score": 4,
+    "hit_count": 4,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_06a8c9",
+    "template_name": "任务块时间查询模板",
+    "description": "多步查询：任务块时间查询",
+    "target_source": "task_block",
+    "query_steps": [
+      {
+        "action": "query",
+        "entity_type": "task_block",
+        "field_name": "id",
+        "field_value": "{blockId}",
+        "description": "根据ID查询任务块"
+      },
+      {
+        "action": "extract",
+        "field_name": "planDepartHms",
+        "description": "提取计划发车时间"
+      }
+    ],
+    "input_vars": ["blockId"],
+    "output_var": "planDepartHms",
+    "examples": [
+      "任务块6116538计划几点发车？",
+      "任务块6094728计划几点发车？",
+      "任务块6094729计划几点发车？"
+    ],
+    "score": 4,
+    "hit_count": 4,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_94f908",
+    "template_name": "司机任务块数量查询模板",
+    "description": "多步查询：司机任务块数量查询",
+    "target_source": "task_block,driver",
+    "query_steps": [
+      {
+        "action": "query",
+        "entity_type": "driver",
+        "field_name": "driverCode",
+        "field_value": "{driverCode}",
+        "description": "根据司机编码查询司机信息"
+      },
+      {
+        "action": "query",
+        "entity_type": "task_block",
+        "field_name": "carrierDriverCode",
+        "field_value": "{driverCode}",
+        "description": "查询司机的任务块"
+      },
+      {
+        "action": "count",
+        "description": "统计任务块数量"
+      }
+    ],
+    "input_vars": ["driverCode", "driverName"],
+    "output_var": "block_count",
+    "examples": [
+      "夏丹丹有多少个任务块？",
+      "朱学习有多少个任务块？",
+      "巩冬冬有多少个任务块？"
+    ],
+    "score": 4,
+    "hit_count": 4,
+    "miss_count": 0
+  }
+]

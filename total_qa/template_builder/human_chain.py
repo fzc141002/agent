@@ -19,34 +19,34 @@ logger = logging.getLogger(__name__)
 
 # ── 论文 Template Construction Prompt (Figure 15) ──────────────────────────
 
-SYSTEM_PROMPT_CONSTRUCT = """You are an expert in reasoning strategies. Given a complex, multi-step problem, its complete solution, and the final answer, extract a structured problem-solving template composed of reusable sub-templates.
+SYSTEM_PROMPT_CONSTRUCT = """你是一个推理策略专家。给定一个复杂的多步骤问题、其完整解决方案和最终答案，请提取出一个结构化的问题解决模板，该模板由可复用的子模板组成。
 
-Return the result in JSON format with the following structure:
-1. A clear name for the strategy (template_name)
-2. A brief description of the method (description)
-3. A step-by-step reasoning flow to solve similar problems (reason_flow)
-4. An example application, including:
-   - Problem statement (example_problem)
-   - Solution steps (solution_steps)
-   - Final answer (final_answer)
-5. sub_templates: A list of dictionaries, each representing a reasoning sub-template with:
-   - template_name: A descriptive name for this sub-strategy
-   - description: A brief description of the sub-strategy
-   - reason_flow: A list of reasoning steps involved in this sub-task
-   - example: An example application of this sub-template, including:
-     - example_problem: A question matching this reasoning pattern
-     - solution_steps: Step-by-step solution to that question
-     - final_answer: The answer to that question
+请以 JSON 格式返回结果，包含以下结构：
+1. 策略名称 (template_name)：清晰的中文名称
+2. 方法描述 (description)：简要描述该方法的中文说明
+3. 推理流程 (reason_flow)：解决类似问题的逐步推理步骤，用中文描述
+4. 示例应用 (example)，包括：
+   - 问题陈述 (example_problem)：一个匹配该推理模式的问题
+   - 解决步骤 (solution_steps)：逐步解决方案
+   - 最终答案 (final_answer)：该问题的答案
+5. sub_templates：一个字典列表，每个字典代表一个推理子模板，包含：
+   - template_name：该子策略的描述性中文名称
+   - description：该子策略的简要中文描述
+   - reason_flow：该子任务涉及的推理步骤列表（中文）
+   - example：该子模板的示例应用，包括：
+     - example_problem：匹配该推理模式的问题
+     - solution_steps：该问题的逐步解决方案
+     - final_answer：该问题的答案
 
-Instruction constraint: Respond only in JSON format with no explanation."""
+指令约束：仅以 JSON 格式响应，不要有任何解释说明。"""
 
-USER_PROMPT_TEMPLATE = """Problem:
+USER_PROMPT_TEMPLATE = """问题：
 \"\"\" {problem} \"\"\"
 
-Solution:
+解决方案：
 \"\"\" {solution} \"\"\"
 
-Final Answer:
+最终答案：
 \"\"\" {answer} \"\"\""""
 
 
@@ -169,16 +169,53 @@ class HumanChainBuilder:
         desc = item.get("description", "").lower()
         name = item.get("template_name", "").lower()
         reason_flow = " ".join(item.get("reason_flow", [])).lower()
+        example = item.get("example", {})
+        example_problem = str(example.get("example_problem", "")).lower()
 
-        # 匹配人工链路中的 target_source
+        # 关键词映射：模板关键词 -> 可能的 target_source
+        keyword_to_source = {
+            # 司机相关
+            "driver": "driver_schedule",
+            "司机": "driver_schedule",
+            "排班": "driver_schedule",
+            "schedule": "driver_schedule",
+            "entity status": "driver_schedule",
+            "allocation": "driver_schedule",
+            # 任务相关
+            "task": "task_assignment",
+            "任务": "task_assignment",
+            "assignment": "task_assignment",
+            # 车辆/资源相关
+            "vehicle": "vehicle_resource",
+            "资源": "vehicle_resource",
+            "resource": "vehicle_resource",
+        }
+
+        # 1. 先从模板内容中匹配关键词
+        combined_text = f"{name} {desc} {reason_flow} {example_problem}"
+        for keyword, source in keyword_to_source.items():
+            if keyword in combined_text:
+                return source
+
+        # 2. 从人工链路中的 target_source 匹配
         for step in chain.steps:
             target = step.get("target_source", "")
             if target:
                 sub_query = step.get("sub_query", "").lower()
-                # 简单关键词匹配
-                keywords = sub_query.split()[:3]
-                if any(kw in desc or kw in reason_flow for kw in keywords if len(kw) > 1):
-                    return target
+                # 检查子查询是否与模板描述相关
+                # 提取子查询中的关键实体
+                if any(kw in sub_query for kw in ["司机", "driver", "排班", "schedule"]):
+                    if any(kw in combined_text for kw in ["driver", "entity", "status", "allocation", "schedule"]):
+                        return target
+                if any(kw in sub_query for kw in ["任务", "task", "分配", "assign"]):
+                    if any(kw in combined_text for kw in ["task", "assignment", "constraint", "validation"]):
+                        return target
+
+        # 3. 直接返回人工链路中的第一个 target_source
+        for step in chain.steps:
+            target = step.get("target_source", "")
+            if target:
+                return target
 
         return ""
 

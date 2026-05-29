@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(curl -sL \"https://raw.githubusercontent.com/volcengine/verl/main/examples/ppo_trainer/run_qwen2_5_fsdp.sh\")",
+      "Bash(curl -sL \"https://raw.githubusercontent.com/verl-project/verl/main/examples/ppo_trainer/run_qwen2_5_fsdp.sh\")",
+      "Bash(python3 *)",
+      "Bash(python *)",
+      "Bash(pdftotext \"/Users/fanzhuocheng.1/project/agent/TotalRAG/When Thoughts Meet Facts- Reusable Reasoning for Long-Context LMs.pdf\" -)"
+    ]
+  }
+}

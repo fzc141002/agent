@@ -1,0 +1,44 @@
+[
+  {
+    "template_id": "TID_f6843e",
+    "template_name": "Entity Status Retrieval",
+    "description": "The process of locating and extracting the current state or attributes of a specific entity from a database or management module.",
+    "target_source": "",
+    "reason_flow": [
+      "Target the specific entity identifier (e.g., ID, name).",
+      "Access the relevant data source (e.g., schedule, profile).",
+      "Retrieve the status attribute for the context in question."
+    ],
+    "input_vars": [],
+    "output_var": "Entity Status Retrieval",
+    "example": {
+      "example_problem": "查询司机 liguang185 当前的排班状态是什么？",
+      "solution_steps": "Step 1: 访问司机排班表。 Step 2: 筛选司机 ID 为 'liguang185' 的记录。 Step 3: 读取当前时间段的状态字段。",
+      "final_answer": "liguang185 当前状态为休息。"
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 1
+  },
+  {
+    "template_id": "TID_bf8a93",
+    "template_name": "Constraint Validation Logic",
+    "description": "Evaluating whether a specific state meets the logical requirements or constraints for a subsequent operation (like assignment or activation).",
+    "target_source": "",
+    "reason_flow": [
+      "Identify the condition required for the operation (e.g., 'Available' status required for assignment).",
+      "Compare the entity's actual status against the required condition.",
+      "Determine the outcome of the validation (pass/fail) and derive the logical consequence."
+    ],
+    "input_vars": [],
+    "output_var": "Constraint Validation Logic",
+    "example": {
+      "example_problem": "如果司机当前状态是休息，系统是否会分配任务？",
+      "solution_steps": "Step 1: 检查任务分配规则，要求司机状态必须为 '工作' 或 '空闲'。 Step 2: 对比输入状态 '休息' 与规则要求。 Step 3: 判定 '休息' 不满足分配条件。",
+      "final_answer": "系统不会给状态为休息的司机分配任务。"
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 1
+  }
+]

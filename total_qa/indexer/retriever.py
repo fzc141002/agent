@@ -57,14 +57,62 @@ class Retriever:
         else:
             pids = list(self.indexer.partitions.keys())
 
+        # 先尝试提取实体 ID 进行精确匹配
+        entity_ids = self._extract_entity_ids(query)
+
         all_results: list[tuple[DocumentChunk, float]] = []
         for pid in pids:
-            results = self._retrieve_in_partition(query, pid, top_k)
-            all_results.extend(results)
+            # 如果有实体 ID，先进行精确匹配
+            if entity_ids:
+                exact_matches = self._exact_match_entities(pid, entity_ids)
+                if exact_matches:
+                    all_results.extend(exact_matches)
+                    # 如果精确匹配足够，减少语义检索的数量
+                    remaining = top_k - len(exact_matches)
+                    if remaining > 0:
+                        semantic_results = self._retrieve_in_partition(query, pid, remaining + top_k)
+                        # 过滤掉已匹配的结果
+                        matched_ids = {c.chunk_id for c, _ in exact_matches}
+                        for r in semantic_results:
+                            if r[0].chunk_id not in matched_ids:
+                                all_results.append(r)
+                else:
+                    all_results.extend(self._retrieve_in_partition(query, pid, top_k))
+            else:
+                all_results.extend(self._retrieve_in_partition(query, pid, top_k))
 
         # 合并排序
         all_results.sort(key=lambda x: x[1], reverse=True)
         return all_results[:top_k]
+
+    def _extract_entity_ids(self, query: str) -> list[str]:
+        """从查询中提取可能的实体 ID（字母+数字组合）"""
+        import re
+        # 匹配类似 liguang185, zhangkun11 这样的 ID
+        pattern = r'\b([a-z]+[a-z0-9]*\d+[a-z0-9]*|[a-z]{3,}\d+)\b'
+        matches = re.findall(pattern, query.lower())
+        return list(set(matches))
+
+    def _exact_match_entities(
+        self, partition_id: str, entity_ids: list[str]
+    ) -> list[tuple[DocumentChunk, float]]:
+        """精确匹配实体 ID"""
+        chunk_ids = self.indexer.partition_chunks.get(partition_id, [])
+        results = []
+
+        for cid in chunk_ids:
+            chunk = self.indexer.chunks.get(cid)
+            if not chunk:
+                continue
+            content_lower = chunk.content.lower()
+            for eid in entity_ids:
+                # 检查实体 ID 是否在分块开头（实体标题格式: [driver] liguang185）
+                if f'] {eid}' in content_lower or f': {eid}' in content_lower:
+                    # 给精确匹配一个高分
+                    results.append((chunk, 0.9))
+                    break
+
+        return results
 
     def _retrieve_in_partition(
         self, query: str, partition_id: str, top_k: int
@@ -151,16 +199,31 @@ class Retriever:
 
     @staticmethod
     def _tokenize(text: str) -> list[str]:
-        """简单分词 (英文空格 + 中文单字)"""
+        """简单分词 (英文空格 + 中文单字 + bigram)"""
         tokens = []
+        chinese_buffer = ""
         for ch in text:
-            if '\u4e00' <= ch <= '\u9fff':
-                tokens.append(ch)
-            elif ch.isalnum():
-                tokens.append(ch.lower())
+            if '一' <= ch <= '鿿':
+                chinese_buffer += ch
             else:
-                tokens.append(' ')
-        return [t for t in ''.join(tokens).split() if len(t) > 0]
+                # 先处理之前积累的中文字符
+                if chinese_buffer:
+                    # 添加单字
+                    for c in chinese_buffer:
+                        tokens.append(c)
+                    # 添加双字组合 (bigram)
+                    for i in range(len(chinese_buffer) - 1):
+                        tokens.append(chinese_buffer[i:i+2])
+                    chinese_buffer = ""
+                if ch.isalnum():
+                    tokens.append(ch.lower())
+        # 处理末尾中文字符
+        if chinese_buffer:
+            for c in chinese_buffer:
+                tokens.append(c)
+            for i in range(len(chinese_buffer) - 1):
+                tokens.append(chinese_buffer[i:i+2])
+        return tokens
 
     @staticmethod
     def _bm25_score(
@@ -180,8 +243,11 @@ class Retriever:
             tf = doc_counter.get(qt, 0)
             if tf == 0:
                 continue
-            idf = math.log((n_docs - tf + 0.5) / (tf + 0.5) + 1)
+            # 修正 IDF 计算，确保非负
+            # 使用标准的 BM25 IDF: log((N - n + 0.5) / (n + 0.5) + 1)
+            # 其中 n 是包含该词的文档数，这里简化为 tf（因为只有一个文档）
+            idf = math.log(n_docs / (tf / max(doc_len, 1) * n_docs + 0.5) + 1)
             numerator = tf * (k1 + 1)
             denominator = tf + k1 * (1 - b + b * doc_len / avg_len)
-            score += idf * numerator / denominator
+            score += max(0, idf) * numerator / denominator
         return score

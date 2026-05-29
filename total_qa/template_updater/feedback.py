@@ -23,34 +23,34 @@ logger = logging.getLogger(__name__)
 
 # ── 文本梯度反馈 Prompt (论文 Figure 16) ─────────────────────────────
 
-SYSTEM_PROMPT_FEEDBACK = """Role. You are improving a reasoning template where it was applied.
+SYSTEM_PROMPT_FEEDBACK = """角色：你正在改进一个推理模板，分析它在应用中的问题。
 
-Current Template:
+当前模板：
 {template_json}
 
-Failed Cases where this template was used:
+使用该模板的失败案例：
 {failed_cases}
 
-Your task. Analyze the template's role in the prediction error:
-• How the template led to the incorrect prediction
-• What needs to be fixed in the template
-• Specific feedback to get the correct answer
+任务：分析模板在预测错误中的作用：
+• 模板如何导致了错误的预测
+• 模板需要修复什么
+• 获得正确答案的具体反馈
 
-Also classify the error type:
-• RETRIEVAL_ERROR: The template directed the search to the wrong document partition or used ineffective query terms
-• REASONING_ERROR: The template's logic steps are flawed or incomplete
-• BOTH: Both retrieval and reasoning issues
+同时分类错误类型：
+• RETRIEVAL_ERROR：模板将搜索引导到了错误的文档分区，或使用了无效的查询词
+• REASONING_ERROR：模板的逻辑步骤有缺陷或不完整
+• BOTH：检索和推理都有问题
 
-Decision Guide (choose exactly one at the end):
-• FIX – Template needs revision to address the issues above
-• DISCARD – Template is fundamentally incorrect
-• KEEP – Template works perfectly AND failure is due to external factors (e.g., answer format)
-• ADD – Template works perfectly BUT failure is due to system coordination issues (e.g., selection, multi-step integration)
+决策指南（最后只选择一个）：
+• FIX – 模板需要修订来解决上述问题
+• DISCARD – 模板根本上是错误的
+• KEEP – 模板工作正常，失败是由于外部因素（如答案格式）
+• ADD – 模板工作正常，但失败是由于系统协调问题（如选择、多步骤整合）
 
-Output format:
-• Return bullets only for your analysis.
-• On the SECOND-TO-LAST LINE, output error type: RETRIEVAL_ERROR or REASONING_ERROR or BOTH
-• On the FINAL LINE, output exactly one of: **FIX** or **DISCARD** or **ADD** or **KEEP**"""
+输出格式：
+• 仅返回分析要点。
+• 在倒数第二行，输出错误类型：RETRIEVAL_ERROR 或 REASONING_ERROR 或 BOTH
+• 在最后一行，输出以下之一：**FIX** 或 **DISCARD** 或 **ADD** 或 **KEEP**"""
 
 
 class TextGradientFeedback:
@@ -123,16 +123,46 @@ class TextGradientFeedback:
         """收集模板相关的失败案例"""
         failed_cases = []
 
+        # 关键词匹配：模板名/描述中的关键词
+        template_keywords = set()
+        name_lower = template.template_name.lower()
+        desc_lower = template.description.lower()
+        flow_lower = " ".join(template.reason_flow).lower()
+
+        # 提取关键词
+        for keyword in ["driver", "司机", "schedule", "排班", "task", "任务",
+                        "entity", "status", "constraint", "validation", "allocation"]:
+            if keyword in name_lower or keyword in desc_lower or keyword in flow_lower:
+                template_keywords.add(keyword)
+
         for trace in eval_traces:
-            # 检查该轨迹中是否使用了此模板的 target_source
+            matched = False
             for step in trace.steps:
-                if step.target_source == template.target_source or \
-                   template.template_name.lower() in step.sub_query.lower():
-                    # 构造失败案例描述
+                # 1. 精确匹配 target_source
+                if step.target_source and template.target_source:
+                    if step.target_source == template.target_source:
+                        matched = True
+                    # 包含匹配 (driver_schedule 匹配 driver)
+                    elif step.target_source in template.target_source or \
+                         template.target_source in step.target_source:
+                        matched = True
+
+                # 2. 关键词匹配
+                if not matched and template_keywords:
+                    sub_query_lower = step.sub_query.lower()
+                    if any(kw in sub_query_lower for kw in template_keywords):
+                        matched = True
+
+                # 3. 模板名在子查询中出现
+                if not matched:
+                    if name_lower[:10] in step.sub_query.lower():
+                        matched = True
+
+                if matched:
                     failed_cases.append({
                         "query": trace.query,
                         "step_sub_query": step.sub_query,
-                        "step_evidence": step.evidence[:200],
+                        "step_evidence": step.evidence[:200] if step.evidence else "",
                         "gold_answer": trace.final_answer,
                     })
                     break  # 每条轨迹只取一个案例

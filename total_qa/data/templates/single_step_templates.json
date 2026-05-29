@@ -1,0 +1,178 @@
+[
+  {
+    "template_id": "TID_284d2e",
+    "template_name": "司机班次查询",
+    "description": "查询司机的司机班次，需要提供司机姓名",
+    "target_source": "driver",
+    "query_steps": [
+      {
+        "action": "query",
+        "entity_type": "driver",
+        "field_name": "driverName",
+        "field_value": "{driverName}",
+        "description": "根据司机姓名查询司机信息"
+      },
+      {
+        "action": "extract",
+        "entity_type": "driver",
+        "field_name": "groupName",
+        "field_value": "",
+        "description": "获取 groupName 字段值"
+      }
+    ],
+    "input_vars": [
+      "driverName"
+    ],
+    "output_var": "groupName",
+    "examples": [
+      "庞天旺今天排什么班？",
+      "马静东今天排什么班？",
+      "郝春维今天排什么班？",
+      "陈红岩今天排什么班？",
+      "庞建峰今天排什么班？"
+    ],
+    "score": 4,
+    "hit_count": 4,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_fee771",
+    "template_name": "司机上班时间查询",
+    "description": "查询司机的司机上班时间，需要提供司机姓名",
+    "target_source": "driver",
+    "query_steps": [
+      {
+        "action": "query",
+        "entity_type": "driver",
+        "field_name": "driverName",
+        "field_value": "{driverName}",
+        "description": "根据司机姓名查询司机信息"
+      },
+      {
+        "action": "extract",
+        "entity_type": "driver",
+        "field_name": "workTime1Json.startTime",
+        "field_value": "",
+        "description": "获取 workTime1Json.startTime 字段值"
+      }
+    ],
+    "input_vars": [
+      "driverName"
+    ],
+    "output_var": "workTime1Json.startTime",
+    "examples": [
+      "庞天旺今天几点上班？",
+      "马静东今天几点上班？",
+      "郝春维今天几点上班？",
+      "陈红岩今天几点上班？",
+      "庞建峰今天几点上班？"
+    ],
+    "score": 4,
+    "hit_count": 4,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_5d3fb4",
+    "template_name": "司机下班时间查询",
+    "description": "查询司机的司机下班时间，需要提供司机姓名",
+    "target_source": "driver",
+    "query_steps": [
+      {
+        "action": "query",
+        "entity_type": "driver",
+        "field_name": "driverName",
+        "field_value": "{driverName}",
+        "description": "根据司机姓名查询司机信息"
+      },
+      {
+        "action": "extract",
+        "entity_type": "driver",
+        "field_name": "workTime1Json.endTime",
+        "field_value": "",
+        "description": "获取 workTime1Json.endTime 字段值"
+      }
+    ],
+    "input_vars": [
+      "driverName"
+    ],
+    "output_var": "workTime1Json.endTime",
+    "examples": [
+      "庞天旺今天几点下班？",
+      "马静东今天几点下班？",
+      "郝春维今天几点下班？",
+      "陈红岩今天几点下班？",
+      "庞建峰今天几点下班？"
+    ],
+    "score": 4,
+    "hit_count": 4,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_d6dfb7",
+    "template_name": "司机出勤状态查询",
+    "description": "查询司机的司机出勤状态，需要提供司机姓名",
+    "target_source": "driver",
+    "query_steps": [
+      {
+        "action": "query",
+        "entity_type": "driver",
+        "field_name": "driverName",
+        "field_value": "{driverName}",
+        "description": "根据司机姓名查询司机信息"
+      },
+      {
+        "action": "extract",
+        "entity_type": "driver",
+        "field_name": "attendanceStatus",
+        "field_value": "",
+        "description": "获取 attendanceStatus 字段值"
+      }
+    ],
+    "input_vars": [
+      "driverName"
+    ],
+    "output_var": "attendanceStatus",
+    "examples": [
+      "张士成今天有没有上班？",
+      "庞天旺今天有没有上班？",
+      "马静东今天有没有上班？",
+      "卫伟今天有没有上班？",
+      "郝春维今天有没有上班？"
+    ],
+    "score": 4,
+    "hit_count": 4,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TID_263b02",
+    "template_name": "司机编码查询",
+    "description": "根据司机姓名查询司机编码",
+    "target_source": "driver",
+    "query_steps": [
+      {
+        "action": "query",
+        "entity_type": "driver",
+        "field_name": "driverName",
+        "field_value": "{driverName}",
+        "description": "根据 driverName 查询 driver 信息"
+      },
+      {
+        "action": "extract",
+        "entity_type": "driver",
+        "field_name": "driverCode",
+        "field_value": "",
+        "description": "获取 driverCode 字段值"
+      }
+    ],
+    "input_vars": [
+      "driverName"
+    ],
+    "output_var": "driverCode",
+    "examples": [
+      "张士成的司机编码是什么？"
+    ],
+    "score": 1,
+    "hit_count": 1,
+    "miss_count": 0
+  }
+]

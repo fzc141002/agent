@@ -60,6 +60,38 @@ class LogQueryEngine:
         self.llm = llm
         self.indexer = indexer
         self.templates = templates or []
+        # 构建姓名索引
+        self._build_name_index()
+        # 检测日期范围
+        self._detect_dates()
+
+    def _build_name_index(self):
+        """建立 driverName -> driverCode 映射"""
+        self.name_to_code: dict[str, str] = {}
+        if "driver" in self.indexer._indexes:
+            drivers = self.indexer.query("driver")
+            for d in drivers:
+                fields = d.get('fields', {})
+                name = fields.get('driverName', '')
+                code = d.get('entity_id', '')
+                if name and code and name not in self.name_to_code:
+                    self.name_to_code[name] = code
+        logger.info(f"建立姓名索引: {len(self.name_to_code)} 个")
+
+    def _detect_dates(self):
+        """从索引中检测日期范围"""
+        self.dates: list[str] = []
+        if "driver" in self.indexer._indexes:
+            drivers = self.indexer.query("driver")
+            date_set = set()
+            for d in drivers:
+                fields = d.get('fields', {})
+                date = fields.get('scheduleDate', '')
+                if date:
+                    date_set.add(date)
+            self.dates = sorted(date_set)
+        self.latest_date = self.dates[-1] if self.dates else None
+        logger.info(f"检测到日期: {self.dates}")
 
     def load_templates(self, template_dir: str) -> int:
         """从目录加载模板"""
@@ -160,32 +192,47 @@ class LogQueryEngine:
         """
         从问题中提取参数
 
-        例如: "为什么没给 liguang185 安排任务" → {"driverCode": "liguang185"}
+        支持:
+        1. 英文司机编码: liguang185
+        2. 中文姓名: 张士成 → zhangshicheng
+        3. 显式日期: 2026-05-28
+        4. 相对日期: 今天、昨天
         """
         params = {}
+        question_lower = question.lower()
 
-        # 提取司机编码 (字母+数字组合)
-        driver_match = re.search(r"\b([a-z]+\d+)\b", question.lower())
+        # 1. 提取英文司机编码 (字母+可选数字)
+        driver_match = re.search(r'\b([a-z]+\d*)\b', question_lower)
         if driver_match:
             params["driverCode"] = driver_match.group(1)
 
-        # 提取日期
+        # 2. 中文姓名匹配
+        for name, code in self.name_to_code.items():
+            if name in question:
+                params["driverCode"] = code
+                params["driverName"] = name
+                break
+
+        # 3. 如果还没匹配，尝试拼音转换
+        if "driverCode" not in params:
+            params = self._extract_by_pinyin(question, params)
+
+        # 4. 提取显式日期
         date_match = re.search(r"(\d{4}-\d{2}-\d{2})", question)
         if date_match:
             params["scheduleDate"] = date_match.group(1)
 
-        # 提取相对日期 (今天、昨天等)
-        if "今天" in question:
-            # 默认使用日志中的日期 2026-05-26
-            params["scheduleDate"] = "2026-05-26"
-        elif "昨天" in question:
-            params["scheduleDate"] = "2026-05-25"
+        # 5. 相对日期 (动态从索引获取)
+        if "scheduleDate" not in params:
+            if "今天" in question or "有没有上班" in question:
+                params["scheduleDate"] = self.latest_date
+            elif "昨天" in question:
+                idx = self.dates.index(self.latest_date) if self.latest_date in self.dates else 0
+                if idx > 0:
+                    params["scheduleDate"] = self.dates[idx - 1]
 
-        # 提取站点名称
-        node_patterns = [
-            r"([一-龥]+站)",
-            r"([一-龥]+中心)",
-        ]
+        # 6. 提取站点名称
+        node_patterns = [r"([一-龥]+站)", r"([一-龥]+中心)"]
         for pattern in node_patterns:
             node_match = re.search(pattern, question)
             if node_match:
@@ -193,6 +240,31 @@ class LogQueryEngine:
                 break
 
         logger.info(f"提取参数: {params}")
+        return params
+
+    def _extract_by_pinyin(self, question: str, params: dict[str, str]) -> dict[str, str]:
+        """通过拼音转换提取司机编码"""
+        try:
+            from pypinyin import pinyin, Style
+        except ImportError:
+            logger.warning("pypinyin 未安装，跳过拼音匹配")
+            return params
+
+        # 提取可能的中文姓名 (2-3个连续汉字)
+        chinese_names = re.findall(r'[一-龥]{2,3}', question)
+        for cn_name in chinese_names:
+            # 转拼音
+            pinyin_parts = pinyin(cn_name, style=Style.NORMAL)
+            name_pinyin = ''.join([p[0] for p in pinyin_parts])
+
+            # 在索引中模糊匹配 (前缀匹配)
+            for code in self.name_to_code.values():
+                if code.startswith(name_pinyin):
+                    params["driverCode"] = code
+                    params["driverName"] = cn_name
+                    logger.info(f"拼音匹配: {cn_name} → {name_pinyin} → {code}")
+                    return params
+
         return params
 
     def _execute_template(

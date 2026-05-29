@@ -1,0 +1,60 @@
+[
+  {
+    "template_id": "TID_bcc96a",
+    "template_name": "Driver Schedule Status Lookup",
+    "description": "A specialized strategy for verifying driver availability by retrieving duty status or schedule state (e.g., rest, off-duty, leave) from the driver_schedule dataset to explain non-assignment or anomalies.",
+    "target_source": "driver_schedule",
+    "reason_flow": [
+      "Identify the unique Driver ID from the query context.",
+      "Access the Driver Schedule table associated with the target source.",
+      "Check specific schedule status fields (e.g., 'duty_status', 'schedule_type', or 'state').",
+      "Determine if the retrieved status indicates non-working time (e.g., '休息' / 'Rest', 'Off-duty', 'Leave')."
+    ],
+    "input_vars": [],
+    "output_var": "Driver Duty Status",
+    "example": {
+      "example_problem": "Why is driver 'liguang185' not assigned to the route?",
+      "solution_steps": [
+        "Step 1: Identify Driver ID 'liguang185'.",
+        "Step 2: Query the driver_schedule table for this ID.",
+        "Step 3: Check the 'duty_status' field.",
+        "Step 4: Identify that the status is set to '休息' (Rest)."
+      ],
+      "final_answer": "The driver is currently in 'Rest' status and unavailable for assignment."
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 1
+  },
+  {
+    "template_id": "TID_2a608e",
+    "template_name": "Schedule Availability Check",
+    "description": "A sub-strategy for checking time-based or roster availability, interpreting schedule entries or states to determine availability and explain missing actions.",
+    "target_source": "driver_schedule",
+    "reason_flow": [
+      "Identify the specific resource ID (e.g., driver_id) from the query context.",
+      "Access the scheduling or roster table using the resource ID.",
+      "Retrieve the schedule record or entry for the specified time period.",
+      "Interpret the schedule entry or state attribute to identify non-working conditions (e.g., 'Rest', 'Off', 'Leave').",
+      "Conclude that the non-working state is the reason for unavailability or lack of assignment."
+    ],
+    "input_vars": [
+      "resource_id",
+      "time_period"
+    ],
+    "output_var": "Schedule Availability Check",
+    "example": {
+      "example_problem": "Why was Driver 102 not assigned to the morning route?",
+      "solution_steps": [
+        "Step 1: Identify Driver 102 as the resource.",
+        "Step 2: Access the driver_schedule table for Driver 102.",
+        "Step 3: Retrieve the schedule entry for the morning period.",
+        "Step 4: Interpret the schedule state, which indicates '休息' (Rest)."
+      ],
+      "final_answer": "Driver 102 was not assigned because they are listed as '休息' (Rest) in the schedule."
+    },
+    "score": 0.0,
+    "hit_count": 0,
+    "miss_count": 0
+  }
+]

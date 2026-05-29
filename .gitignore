@@ -1,0 +1,63 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual environments
+venv/
+ENV/
+env/
+.venv/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Logs and runtime data
+total_qa/data/logs/
+total_qa/data/index/
+total_qa/data/output/
+total_qa/data/test_results/
+
+# Badcase data (runtime generated)
+total_qa/data/badcase/pending/
+total_qa/data/badcase/processed/
+total_qa/data/badcase/badcase_summary.json
+
+# Keep directory structure
+!total_qa/data/logs/.gitkeep
+!total_qa/data/index/.gitkeep
+!total_qa/data/output/.gitkeep
+!total_qa/data/test_results/.gitkeep
+!total_qa/data/badcase/pending/.gitkeep
+!total_qa/data/badcase/processed/.gitkeep
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Secrets
+*.env
+.env.*
+secrets.yaml
+secrets.json

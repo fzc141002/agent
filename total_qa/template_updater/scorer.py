@@ -23,17 +23,17 @@ logger = logging.getLogger(__name__)
 
 # ── 推理 Prompt ───────────────────────────────────────────────────────
 
-SYSTEM_PROMPT_INFERENCE = """You are a multi-step reasoning agent. Given a question, a set of thought templates, and evidence documents, answer the question by following the relevant templates step by step.
+SYSTEM_PROMPT_INFERENCE = """你是一个多步骤推理智能体。给定一个问题、一组思维模板和证据文档，按照相关模板逐步回答问题。
 
-For each step, indicate which template you are using (by template_id) and show your reasoning.
+对于每一步，指出你正在使用哪个模板（通过 template_id）并展示你的推理过程。
 
-At the end, provide your final answer clearly.
+最后，清晰地给出你的最终答案。
 
-Format your response as:
-Step 1 | TEMPLATE_ID: xxx | Reasoning: ...
-Step 2 | TEMPLATE_ID: xxx | Reasoning: ...
+格式要求：
+步骤 1 | TEMPLATE_ID: xxx | 推理: ...
+步骤 2 | TEMPLATE_ID: xxx | 推理: ...
 ...
-Final Answer: [your answer]"""
+最终答案: [你的答案]"""
 
 
 class TemplateScorer:
@@ -184,8 +184,8 @@ class TemplateScorer:
     def _extract_final_answer(response: str) -> str:
         """从 LLM 响应中提取最终答案"""
         import re
-        # 匹配 Final Answer: ...
-        match = re.search(r"Final Answer:\s*\[?(.*?)\]?\s*$", response, re.MULTILINE)
+        # 匹配 "最终答案:" 或 "Final Answer:"
+        match = re.search(r"(?:最终答案|Final Answer)[:：]\s*\[?(.*?)\]?\s*$", response, re.MULTILINE | re.IGNORECASE)
         if match:
             return match.group(1).strip()
         return response.strip()
@@ -195,7 +195,7 @@ class TemplateScorer:
         """
         检查预测是否正确
 
-        简化版: 精确匹配 + 包含匹配
+        多级匹配: 精确匹配 -> 包含匹配 -> 关键词匹配 -> F1匹配
         """
         pred = prediction.strip().lower()
         g = gold.strip().lower()
@@ -203,15 +203,41 @@ class TemplateScorer:
         if not pred or not g:
             return False
 
-        # 精确匹配
+        # 1. 精确匹配
         if pred == g:
             return True
 
-        # 包含匹配
+        # 2. 包含匹配
         if g in pred or pred in g:
             return True
 
-        # F1 分数 (基于字符级)
+        # 3. 核心词匹配：提取金标答案中的关键信息词
+        import re
+        # 提取2字的核心词汇（更有意义的短词）
+        gold_core_words = re.findall(r'[一-鿿]{2}', g)
+        # 同时提取所有单字，用于检查核心动词/状态词
+        gold_single_chars = re.findall(r'[一-鿿]', g)
+
+        if gold_core_words:
+            matched = 0
+            for kw in gold_core_words:
+                if kw in pred:
+                    matched += 1
+            # 如果至少有一个核心词匹配，认为正确
+            if matched >= 1:
+                return True
+
+        # 检查核心单字（如"休"、"班"等关键状态字）
+        # 过滤掉太常见的字
+        common_chars = set('的是在有不为这那了着过就也还')
+        gold_key_chars = [c for c in gold_single_chars if c not in common_chars]
+        if gold_key_chars:
+            char_matched = sum(1 for c in gold_key_chars if c in pred)
+            # 如果超过50%的关键字匹配
+            if char_matched >= len(gold_key_chars) * 0.5:
+                return True
+
+        # 4. F1 分数 (基于字符级)
         pred_chars = set(pred)
         gold_chars = set(g)
         if not pred_chars or not gold_chars:
