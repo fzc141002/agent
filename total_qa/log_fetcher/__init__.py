@@ -19,6 +19,10 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 from typing import Optional
 
+# 加载 .env 文件（确保 LOG_JD_COOKIE 可用）
+from dotenv import load_dotenv
+load_dotenv()
+
 logger = logging.getLogger(__name__)
 
 

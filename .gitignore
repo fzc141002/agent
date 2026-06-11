@@ -57,7 +57,5 @@ total_qa/data/badcase/badcase_summary.json
 Thumbs.db
 
 # Secrets
-*.env
-.env.*
 secrets.yaml
 secrets.json
