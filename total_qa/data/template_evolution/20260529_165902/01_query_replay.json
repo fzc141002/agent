@@ -1,0 +1,34 @@
+{
+  "query_steps": [
+    {
+      "tool_id": "query_driver_by_code",
+      "description": "根据司机编码查询司机信息",
+      "success": true,
+      "summary": "找到司机: 李广 (liguang185), 排班: 休息"
+    },
+    {
+      "tool_id": "query_task_blocks_by_driver",
+      "description": "查询司机的任务块",
+      "success": false,
+      "summary": "未找到任务块"
+    },
+    {
+      "tool_id": "get_mileage_ranking",
+      "description": "获取里程排名",
+      "success": true,
+      "summary": "里程排名: 第21名/共35名司机"
+    },
+    {
+      "tool_id": "get_driver_assignment",
+      "description": "获取任务分配详情",
+      "success": true,
+      "summary": "任务数: 0, 本次分配里程: 0.0km"
+    }
+  ],
+  "tool_results": {
+    "query_driver_by_code": "ToolResult(success=True, data={'driverCode': 'liguang185', 'driverName': '李广', 'driverPhone': None, 'workDays': None, 'driverSchedule': 'DriverScheduleDTO(scheduleDate=2026-05-26, workGroup=WorkGroupDTO(groupCode=null, groupName=休息, deptCode=558L558, deptName=阜阳颍州第一车队, startTime=null, endTime=null, groupType=null, workTime1Json=null, workTime2Json=null, workTime3Json=null, workShiftId=null, attendanceGroupId=null, attendanceGroupName=null, source=null), vehicleNumberList=null, attendanceStatus=1",
+    "query_task_blocks_by_driver": "ToolResult(success=False, data=None, error='司机 liguang185 没有分配任务块', summary='未找到任务块', metadata={})",
+    "get_mileage_ranking": "ToolResult(success=True, data={'driver_code': 'liguang185', 'cumulative_mileage': 914.0, 'rank': 21, 'total_drivers': 35, 'percentile': 60.0, 'mileage_range': {'min': 192.0, 'max': 1308.0}}, error='', summary='里程排名: 第21名/共35名司机', metadata={'entity_type': 'ranking'})",
+    "get_driver_assignment": "ToolResult(success=True, data={'driver_code': 'liguang185', 'task_count': 0, 'cumulative_mileage': 914.0, 'work_days': 5, 'daily_avg_mileage': 182.0, 'assigned_mileage': 0.0}, error='', summary='任务数: 0, 本次分配里程: 0.0km', metadata={'entity_type': 'assignment'})"
+  }
+}

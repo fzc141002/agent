@@ -1,0 +1,592 @@
+[
+  {
+    "template_id": "TPL_v2_001",
+    "template_name": "司机班次查询",
+    "description": "查询司机的排班信息，包含班次名称和上下班时间",
+    "thought_pattern": {
+      "scenario": "用户想知道某个司机今天排的班次",
+      "reasoning_steps": [
+        "识别司机姓名",
+        "查询司机排班详细信息",
+        "返回班次名称和上下班时间"
+      ],
+      "data_needs": [
+        "司机排班信息"
+      ],
+      "expected_output": "班次名称及上下班时间（如：晚班，上班时间 16:00，下班时间 次日02:00）"
+    },
+    "tool_calls": [
+      {
+        "tool_id": "get_driver_schedule",
+        "params": {
+          "driverCode": "{driver}"
+        },
+        "description": "获取司机排班详细信息（包含班次名称和上下班时间）",
+        "save_as": "schedule_info"
+      }
+    ],
+    "input_vars": [
+      "driver"
+    ],
+    "output_var": "schedule_info",
+    "examples": [
+      "庞天旺今天排什么班？",
+      "马静东今天排什么班？",
+      "郝春维今天排什么班？"
+    ],
+    "score": 4,
+    "hit_count": 4,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TPL_v2_002",
+    "template_name": "司机任务块查询",
+    "description": "查询司机被分配的任务块详情",
+    "thought_pattern": {
+      "scenario": "用户想知道某个司机被分配了哪些任务",
+      "reasoning_steps": [
+        "识别司机编码或姓名",
+        "如果是姓名则先查询编码",
+        "查询司机的任务块列表",
+        "整理任务块信息"
+      ],
+      "data_needs": [
+        "司机信息",
+        "任务块列表"
+      ],
+      "expected_output": "任务块列表，包含起止站点、里程等"
+    },
+    "tool_calls": [
+      {
+        "tool_id": "query_driver",
+        "params": {
+          "driver": "{driver}"
+        },
+        "description": "根据司机姓名查询司机信息",
+        "save_as": "driver_info"
+      },
+      {
+        "tool_id": "extract_field",
+        "params": {
+          "fieldPath": "driverCode"
+        },
+        "description": "提取司机编码",
+        "save_as": "task_blocks"
+      },
+      {
+        "tool_id": "query_task_blocks_by_driver",
+        "params": {
+          "driverCode": "{driver}"
+        },
+        "description": "查询司机的任务块",
+        "save_as": "task_blocks"
+      }
+    ],
+    "input_vars": [
+      "driver"
+    ],
+    "output_var": "task_blocks",
+    "examples": [
+      "张东续被分配了哪些任务？",
+      "乔继洋被分配了哪些任务？",
+      "高保林被分配了哪些任务？"
+    ],
+    "score": 4,
+    "hit_count": 4,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TPL_v2_003",
+    "template_name": "司机任务分配分析",
+    "description": "分析为什么给某个司机分配了特定任务",
+    "input_vars": [
+      "driver"
+    ],
+    "output_var": "analysis",
+    "examples": [
+      "为什么给 gaobaolin1 分发了亳州利辛站的任务？",
+      "为什么没有给 liguang185 安排任务？"
+    ],
+    "score": 2,
+    "hit_count": 2,
+    "miss_count": 0,
+    "tool_calls": [
+      {
+        "tool_id": "query_driver",
+        "params": {
+          "driver": "{driver}"
+        },
+        "description": "查询司机信息（支持姓名或编码）",
+        "save_as": "driver_info",
+        "extract_to": ""
+      },
+      {
+        "tool_id": "extract_field",
+        "params": {
+          "fieldPath": "driverCode"
+        },
+        "description": "提取司机编码",
+        "save_as": "driverCode"
+      },
+      {
+        "tool_id": "get_driver_schedule",
+        "params": {
+          "driverCode": "{driver}"
+        },
+        "description": "校验司机排班状态（在岗、休息、请假等）",
+        "save_as": "schedule_status",
+        "extract_to": ""
+      },
+      {
+        "tool_id": "query_task_blocks_by_driver",
+        "params": {
+          "driverCode": "{driver}"
+        },
+        "description": "查询司机的任务块",
+        "save_as": "task_blocks",
+        "extract_to": ""
+      },
+      {
+        "tool_id": "get_mileage_ranking",
+        "params": {
+          "driverCode": "{driver}"
+        },
+        "description": "获取里程排名",
+        "save_as": "ranking",
+        "extract_to": ""
+      },
+      {
+        "tool_id": "get_driver_assignment",
+        "params": {
+          "driverCode": "{driver}"
+        },
+        "description": "获取任务分配详情",
+        "save_as": "assignment",
+        "extract_to": ""
+      }
+    ],
+    "thought_pattern": {
+      "scenario": "用户想了解任务分配的原因",
+      "reasoning_steps": [
+        "识别司机编码",
+        "查询司机基本信息",
+        "校验排班状态：若为'休息'或'请假'，直接输出排班原因并终止流程",
+        "若状态为'在岗'，查询司机的任务块列表",
+        "获取里程排名信息",
+        "获取本次分配信息",
+        "综合分析分配原因（竞争力、里程等因素）"
+      ],
+      "data_needs": [
+        "司机信息",
+        "排班状态",
+        "任务块列表",
+        "里程排名",
+        "分配信息"
+      ],
+      "expected_output": "任务分配原因分析"
+    }
+  },
+  {
+    "template_id": "TPL_v2_004",
+    "template_name": "任务块详情查询",
+    "description": "根据任务块ID查询任务块详情",
+    "thought_pattern": {
+      "scenario": "用户想了解某个任务块的具体信息",
+      "reasoning_steps": [
+        "识别任务块ID",
+        "查询任务块详情"
+      ],
+      "data_needs": [
+        "任务块信息"
+      ],
+      "expected_output": "任务块的起止站点、里程、车辆等信息"
+    },
+    "tool_calls": [
+      {
+        "tool_id": "query_task_block_by_id",
+        "params": {
+          "blockId": "{blockId}"
+        },
+        "description": "根据ID查询任务块",
+        "save_as": "task_block"
+      }
+    ],
+    "input_vars": [
+      "blockId"
+    ],
+    "output_var": "task_block",
+    "examples": [
+      "任务块6116538从哪里到哪里？",
+      "任务块6094728使用什么车辆？"
+    ],
+    "score": 4,
+    "hit_count": 4,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TPL_v2_005",
+    "template_name": "司机任务数量统计",
+    "description": "统计司机被分配的任务数量",
+    "thought_pattern": {
+      "scenario": "用户想知道司机有多少个任务",
+      "reasoning_steps": [
+        "识别司机编码或姓名",
+        "查询司机的任务块列表",
+        "统计数量"
+      ],
+      "data_needs": [
+        "任务块列表"
+      ],
+      "expected_output": "任务数量"
+    },
+    "tool_calls": [
+      {
+        "tool_id": "query_driver",
+        "params": {
+          "driver": "{driver}"
+        },
+        "description": "根据司机姓名查询司机信息",
+        "save_as": "driver_info"
+      },
+      {
+        "tool_id": "extract_field",
+        "params": {
+          "fieldPath": "driverCode"
+        },
+        "description": "提取司机编码",
+        "save_as": "task_count"
+      },
+      {
+        "tool_id": "query_task_blocks_by_driver",
+        "params": {
+          "driverCode": "{driver}"
+        },
+        "description": "查询司机的任务块",
+        "save_as": "task_blocks"
+      },
+      {
+        "tool_id": "count_records",
+        "params": {},
+        "description": "统计任务块数量",
+        "save_as": "task_count"
+      }
+    ],
+    "input_vars": [
+      "driver"
+    ],
+    "output_var": "task_count",
+    "examples": [
+      "张东续被分配了多少个任务？",
+      "乔继洋被分配了多少个任务？"
+    ],
+    "score": 4,
+    "hit_count": 4,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TPL_v2_006",
+    "template_name": "司机上班时间查询",
+    "description": "查询司机的上班时间，需要提供司机姓名",
+    "thought_pattern": {
+      "scenario": "用户想知道某个司机今天几点上班",
+      "reasoning_steps": [
+        "识别司机姓名",
+        "查询司机基本信息",
+        "提取上班时间字段"
+      ],
+      "data_needs": [
+        "司机信息"
+      ],
+      "expected_output": "上班时间"
+    },
+    "tool_calls": [
+      {
+        "tool_id": "query_driver",
+        "params": {
+          "driver": "{driver}"
+        },
+        "description": "根据司机姓名查询司机信息",
+        "save_as": "driver_info"
+      },
+      {
+        "tool_id": "extract_field",
+        "params": {
+          "fieldPath": "startTime"
+        },
+        "description": "提取上班时间",
+        "save_as": "startTime"
+      }
+    ],
+    "input_vars": [
+      "driver"
+    ],
+    "output_var": "startTime",
+    "examples": [
+      "庞天旺今天几点上班？",
+      "马静东今天几点上班？",
+      "郝春维今天几点上班？",
+      "陈红岩今天几点上班？",
+      "庞建峰今天几点上班？"
+    ],
+    "score": 4,
+    "hit_count": 4,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TPL_v2_007",
+    "template_name": "司机下班时间查询",
+    "description": "查询司机的下班时间，需要提供司机姓名",
+    "thought_pattern": {
+      "scenario": "用户想知道某个司机今天几点下班",
+      "reasoning_steps": [
+        "识别司机姓名",
+        "查询司机基本信息",
+        "提取下班时间字段"
+      ],
+      "data_needs": [
+        "司机信息"
+      ],
+      "expected_output": "下班时间"
+    },
+    "tool_calls": [
+      {
+        "tool_id": "query_driver",
+        "params": {
+          "driver": "{driver}"
+        },
+        "description": "根据司机姓名查询司机信息",
+        "save_as": "driver_info"
+      },
+      {
+        "tool_id": "extract_field",
+        "params": {
+          "fieldPath": "endTime"
+        },
+        "description": "提取下班时间",
+        "save_as": "endTime"
+      }
+    ],
+    "input_vars": [
+      "driver"
+    ],
+    "output_var": "endTime",
+    "examples": [
+      "庞天旺今天几点下班？",
+      "马静东今天几点下班？",
+      "郝春维今天几点下班？",
+      "陈红岩今天几点下班？",
+      "庞建峰今天几点下班？"
+    ],
+    "score": 4,
+    "hit_count": 4,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TPL_v2_008",
+    "template_name": "司机出勤状态查询",
+    "description": "查询司机今天是否上班，需要提供司机姓名",
+    "thought_pattern": {
+      "scenario": "用户想知道某个司机今天有没有上班",
+      "reasoning_steps": [
+        "识别司机姓名",
+        "查询司机基本信息",
+        "提取出勤状态字段"
+      ],
+      "data_needs": [
+        "司机信息"
+      ],
+      "expected_output": "出勤状态（如：在岗、休息、请假）"
+    },
+    "tool_calls": [
+      {
+        "tool_id": "query_driver",
+        "params": {
+          "driver": "{driver}"
+        },
+        "description": "根据司机姓名查询司机信息",
+        "save_as": "driver_info"
+      },
+      {
+        "tool_id": "extract_field",
+        "params": {
+          "fieldPath": "attendanceStatus"
+        },
+        "description": "提取出勤状态",
+        "save_as": "attendanceStatus"
+      }
+    ],
+    "input_vars": [
+      "driver"
+    ],
+    "output_var": "attendanceStatus",
+    "examples": [
+      "张士成今天有没有上班？",
+      "庞天旺今天有没有上班？",
+      "马静东今天有没有上班？",
+      "卫伟今天有没有上班？",
+      "郝春维今天有没有上班？"
+    ],
+    "score": 4,
+    "hit_count": 4,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TPL_v2_009",
+    "template_name": "司机编码查询",
+    "description": "根据司机姓名查询司机编码",
+    "thought_pattern": {
+      "scenario": "用户想知道某个司机的编码",
+      "reasoning_steps": [
+        "识别司机姓名",
+        "查询司机基本信息",
+        "提取司机编码字段"
+      ],
+      "data_needs": [
+        "司机信息"
+      ],
+      "expected_output": "司机编码"
+    },
+    "tool_calls": [
+      {
+        "tool_id": "query_driver",
+        "params": {
+          "driver": "{driver}"
+        },
+        "description": "根据司机姓名查询司机信息",
+        "save_as": "driver_info"
+      },
+      {
+        "tool_id": "extract_field",
+        "params": {
+          "fieldPath": "driverCode"
+        },
+        "description": "提取司机编码",
+        "save_as": "driverCode"
+      }
+    ],
+    "input_vars": [
+      "driver"
+    ],
+    "output_var": "driverCode",
+    "examples": [
+      "张士成的司机编码是什么？"
+    ],
+    "score": 1,
+    "hit_count": 1,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TPL_v2_010",
+    "template_name": "任务司机查询",
+    "description": "根据任务编码查询分配的司机",
+    "thought_pattern": {
+      "scenario": "用户想知道某个任务分配给了哪个司机",
+      "reasoning_steps": [
+        "识别任务编码(proposalCode)",
+        "查询任务信息",
+        "提取司机编码",
+        "查询司机详细信息"
+      ],
+      "data_needs": [
+        "任务信息",
+        "司机信息"
+      ],
+      "expected_output": "司机姓名"
+    },
+    "tool_calls": [
+      {
+        "tool_id": "query_task_by_proposal_code",
+        "params": {
+          "proposalCode": "{proposalCode}"
+        },
+        "description": "根据任务编码查询任务信息",
+        "save_as": "task_info"
+      },
+      {
+        "tool_id": "extract_field",
+        "params": {
+          "fieldPath": "transportResource.carrierDriverCode"
+        },
+        "description": "提取司机编码",
+        "save_as": "driverName"
+      },
+      {
+        "tool_id": "query_driver",
+        "params": {
+          "driver": "{driver}"
+        },
+        "description": "根据司机编码查询司机信息",
+        "save_as": "driver_info"
+      },
+      {
+        "tool_id": "extract_field",
+        "params": {
+          "fieldPath": "driverCode"
+        },
+        "description": "提取司机编码",
+        "save_as": "driverCode"
+      },
+      {
+        "tool_id": "extract_field",
+        "params": {
+          "fieldPath": "driverName"
+        },
+        "description": "提取司机姓名",
+        "save_as": "driverName"
+      }
+    ],
+    "input_vars": [
+      "proposalCode"
+    ],
+    "output_var": "driverName",
+    "examples": [
+      "PB26052539552308分配给了哪个司机？",
+      "PB26052539547278分配给了哪个司机？",
+      "PB26052539546001分配给了哪个司机？"
+    ],
+    "score": 4,
+    "hit_count": 4,
+    "miss_count": 0
+  },
+  {
+    "template_id": "TPL_v2_011",
+    "template_name": "车队司机排班统计",
+    "description": "列出车队所有司机的排班情况，可按休息/在岗状态过滤",
+    "thought_pattern": {
+      "scenario": "用户想了解车队所有司机的排班情况，或者想知道有多少人休息、多少人上班",
+      "reasoning_steps": [
+        "识别过滤条件（休息/在岗/全部）",
+        "查询所有司机的排班信息",
+        "整理并统计结果"
+      ],
+      "data_needs": [
+        "所有司机排班信息"
+      ],
+      "expected_output": "司机列表及其班次、上下班时间"
+    },
+    "tool_calls": [
+      {
+        "tool_id": "list_all_drivers",
+        "params": {
+          "filter": "{filter}"
+        },
+        "description": "列出所有司机排班信息",
+        "save_as": "driver_list"
+      }
+    ],
+    "input_vars": [
+      "filter"
+    ],
+    "output_var": "driver_list",
+    "examples": [
+      "今天有多少司机休息？",
+      "今天上班的司机都有谁？",
+      "列出所有司机的排班情况",
+      "休息的司机有哪些？",
+      "在岗司机上下班时间各是几点？"
+    ],
+    "score": 3,
+    "hit_count": 3,
+    "miss_count": 0
+  }
+]

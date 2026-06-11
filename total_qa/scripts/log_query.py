@@ -1,5 +1,5 @@
 """
-日志数据查询入口 — 模板驱动
+日志数据查询入口 — 新架构（原子工具 + 思维模板）
 
 用法:
     # 单次查询
@@ -18,6 +18,7 @@ import re
 
 from total_qa.log_processor.indexer import LogIndexer
 from total_qa.models.template import ThoughtTemplate, QueryStep
+from total_qa.tools import ToolExecutor, ToolRegistry
 from total_qa.llm_client import LLMClient
 from total_qa.config import ProjectConfig
 from total_qa.scripts.badcase_handler import BadcaseManager
@@ -39,6 +40,7 @@ class TemplateRegistry:
 
     def _load_templates(self):
         """加载所有模板"""
+        # 先加载旧格式模板（兼容）
         for filename in ["single_step_templates.json", "multi_step_templates.json"]:
             filepath = os.path.join(self.template_dir, filename)
             if os.path.exists(filepath):
@@ -46,6 +48,16 @@ class TemplateRegistry:
                     data = json.load(f)
                     for t in data:
                         self.templates.append(ThoughtTemplate.from_dict(t))
+
+        # 加载新格式模板（优先）
+        v2_filepath = os.path.join(self.template_dir, "v2_tool_based_templates.json")
+        if os.path.exists(v2_filepath):
+            with open(v2_filepath, "r", encoding="utf-8") as f:
+                data = json.load(f)
+                for t in data:
+                    template = ThoughtTemplate.from_dict(t)
+                    # 新格式模板放在前面（优先匹配）
+                    self.templates.insert(0, template)
 
         logger.info(f"加载 {len(self.templates)} 个模板")
 
@@ -71,7 +83,14 @@ class TemplateRegistry:
 
 
 class LogQueryEngine:
-    """日志查询引擎 — 模板驱动"""
+    """
+    日志查询引擎 — 新架构
+
+    架构:
+    1. 原子工具层: 独立的数据操作单元（ToolRegistry）
+    2. 思维模板层: 描述推理模式，引用工具（TemplateRegistry）
+    3. 执行引擎: 协调模板和工具执行（ToolExecutor）
+    """
 
     def __init__(self, carrier_team: str, date: str, use_llm: bool = False, badcase_auto_process: bool = True):
         self.carrier_team = carrier_team
@@ -80,6 +99,9 @@ class LogQueryEngine:
         self.indexer = LogIndexer()
         self.registry = TemplateRegistry()
         self._loaded = False
+
+        # 工具执行器
+        self.tool_executor: ToolExecutor | None = None
 
         # LLM 客户端
         self.use_llm = use_llm
@@ -105,6 +127,9 @@ class LogQueryEngine:
         self.indexer.build_index(self.log_path)
         self._loaded = True
 
+        # 初始化工具执行器
+        self.tool_executor = ToolExecutor(self.indexer)
+
         stats = self.indexer.get_stats()
         print(f"\n数据加载完成:")
         for etype, info in stats.items():
@@ -124,9 +149,9 @@ class LogQueryEngine:
             question = self._rewrite_question(question)
             logger.info(f"问题改写: '{original_question}' -> '{question}'")
 
-        # 1. 选择模板
-        template, variables = self._select_template(question)
-        if not template:
+        # 1. 选择模板（支持多选）
+        templates, variables = self._select_template(question)
+        if not templates:
             # 记录 badcase 并异步处理
             if self.badcase_auto_process:
                 self.badcase_manager.record_and_process_async(
@@ -140,17 +165,67 @@ class LogQueryEngine:
         # 保存原始问题
         variables["_original_question"] = original_question
 
-        # 2. 执行查询步骤
-        result = self._execute_template(template, variables)
-        result["template"] = template.template_name
-        result["template_id"] = template.template_id
-        result["question"] = original_question
+        # 2. 执行所有模板（共享变量和结果）
+        all_results = []
+        merged_result = {
+            "success": True,
+            "data": {},
+            "raw_answer": None,
+            "query_steps": [],
+            "entities": [],
+            "variables": variables,
+            "tool_results": {},
+            "templates": [],
+            "template_ids": [],
+        }
+
+        for template in templates:
+            logger.info(f"执行模板: {template.template_id}")
+
+            if template.uses_new_format():
+                result = self.tool_executor.execute_template(template, variables.copy(), original_question, self.date)
+            else:
+                result = self._execute_template_legacy(template, variables)
+
+            # 合并结果
+            merged_result["templates"].append(template.template_name)
+            merged_result["template_ids"].append(template.template_id)
+            merged_result["query_steps"].extend(result.get("query_steps", []))
+            merged_result["entities"].extend(result.get("entities", []))
+            merged_result["tool_results"].update(result.get("tool_results", {}))
+
+            # 合并数据（以模板 ID 为 key）
+            if result.get("data"):
+                merged_result["data"][template.template_id] = result["data"]
+
+            # 更新变量（后续模板可使用）
+            if result.get("variables"):
+                variables.update(result["variables"])
+
+            # 记录每个模板的结果
+            all_results.append({
+                "template_id": template.template_id,
+                "template_name": template.template_name,
+                "success": result.get("success", False),
+                "data": result.get("data"),
+                "raw_answer": result.get("raw_answer"),
+            })
+
+            if not result.get("success"):
+                merged_result["success"] = False
+
+        merged_result["question"] = original_question
+        merged_result["all_template_results"] = all_results
 
         # 3. 使用 LLM 组织自然语言答案
         if self.llm:
-            result["answer"] = self._generate_answer(original_question, result)
+            merged_result["answer"] = self._generate_answer_multi_template(original_question, merged_result)
+        else:
+            # 没有 LLM 时，使用所有 raw_answer 拼接
+            raw_answers = [r.get("raw_answer") for r in all_results if r.get("raw_answer")]
+            merged_result["answer"] = "; ".join(str(a) for a in raw_answers) if raw_answers else None
 
-        return result
+        return merged_result
 
     def _rewrite_question(self, question: str) -> str:
         """使用 LLM 改写问题为标准格式"""
@@ -167,13 +242,12 @@ class LogQueryEngine:
 示例：
 "张士成来了没？" -> "张士成今天上班了吗？"
 "庞天旺几点钟上班啊" -> "庞天旺今天几点上班？"
-"为什么给 gaobaolin1 分发了亳州利辛站的任务？" -> "查询司机 gaobaolin1 的任务分配情况"""""
+"为什么给 gaobaolin1 分发了亳州利辛站的任务？" -> "查询司机 gaobaolin1 的任务分配情况" """
 
         user_prompt = f"用户问题：{question}\n\n标准问题："
 
         try:
             rewritten = self.llm.chat(system_prompt, user_prompt)
-            # 清理可能的多余内容
             rewritten = rewritten.strip().strip('"').strip('。')
             return rewritten if rewritten else question
         except Exception as e:
@@ -182,24 +256,23 @@ class LogQueryEngine:
 
     def _generate_answer(self, question: str, result: dict) -> str:
         """使用 LLM 生成自然语言答案"""
-        # 构建上下文信息
         context_parts = []
 
         # 查询步骤
         if result.get("query_steps"):
             context_parts.append("查询步骤:")
             for i, step in enumerate(result["query_steps"], 1):
-                context_parts.append(f"  {i}. {step['description']}: {step.get('result', '')}")
+                summary = step.get("summary", step.get("result", ""))
+                context_parts.append(f"  {i}. {step.get('description', step.get('tool_id', ''))}: {summary}")
 
         # 收集的数据
         data_context = ""
         if result.get("data"):
             data = result["data"]
             if isinstance(data, list):
-                # 任务块列表
                 context_parts.append(f"\n查询到的数据: {len(data)} 条记录")
                 data_items = []
-                for i, item in enumerate(data[:10]):  # 最多显示10条
+                for i, item in enumerate(data[:10]):
                     item_str = json.dumps(item, ensure_ascii=False)
                     context_parts.append(f"  {i+1}. {item_str[:300]}")
                     data_items.append(item)
@@ -220,7 +293,6 @@ class LogQueryEngine:
         # 获取司机里程排名信息（如果涉及司机查询）
         mileage_context = ""
         if "driver" in str(result.get("entities", [])) or "driverCode" in str(result.get("data", {})):
-            # 尝试获取司机编码
             driver_code = None
             if result.get("data"):
                 data = result["data"]
@@ -231,7 +303,6 @@ class LogQueryEngine:
             if driver_code:
                 ranking = self._get_driver_mileage_ranking(driver_code)
                 if ranking:
-                    # 判断是里程较少还是较多
                     if ranking['rank'] <= ranking['total_drivers'] // 3:
                         mileage_level = "较少（排名靠前）"
                     elif ranking['rank'] >= ranking['total_drivers'] * 2 // 3:
@@ -249,16 +320,15 @@ class LogQueryEngine:
 """
                     context_parts.append(mileage_context)
 
-                # 获取本次任务分配的里程信息
                 assignment = self._get_driver_assignment_info(driver_code)
                 if assignment:
-                    # 计算分配前的里程（分配后累积里程 - 本次分配里程）
                     pre_assign_mileage = assignment['cumulative_mileage'] - assignment['assigned_mileage'] if assignment['cumulative_mileage'] and assignment['assigned_mileage'] else None
+                    pre_assign_str = f"{pre_assign_mileage:.1f} km（估算）" if pre_assign_mileage is not None else "未知"
                     assignment_context = f"""
 【本次任务分配信息】
 - 任务数量: {assignment['task_count']} 个
 - 本次分配任务总里程: {assignment['assigned_mileage']} km
-- 分配前累积里程: {pre_assign_mileage:.1f} km（估算）
+- 分配前累积里程: {pre_assign_str}
 - 分配后累积里程: {assignment['cumulative_mileage']} km
 - 出勤天数: {assignment['work_days']} 天
 """
@@ -273,7 +343,6 @@ class LogQueryEngine:
             retriever = DocsRetriever()
             doc_context = retriever.retrieve(question)
 
-        # 构建系统提示
         system_prompt = """你是一个数据分析助手。根据用户问题、查询到的数据和算法文档，生成客观的分析回答。
 
 重要规则：
@@ -290,7 +359,6 @@ class LogQueryEngine:
 - 基于数据的可能原因分析
 - 引用算法规则（如有）"""
 
-        # 构建用户提示
         user_prompt = f"""用户问题: {question}
 
 查询结果:
@@ -309,21 +377,133 @@ class LogQueryEngine:
             return answer
         except Exception as e:
             logger.error(f"LLM 生成答案失败: {e}")
-            # 回退到原始答案
             return result.get("raw_answer")
 
-    def _select_template(self, question: str) -> tuple[ThoughtTemplate | None, dict]:
-        """选择模板并提取变量"""
+    def _generate_answer_multi_template(self, question: str, result: dict) -> str:
+        """使用 LLM 生成多模板综合答案"""
+        context_parts = []
+
+        # 模板执行信息
+        context_parts.append(f"执行了 {len(result.get('templates', []))} 个模板:")
+        for i, tname in enumerate(result.get("templates", []), 1):
+            context_parts.append(f"  {i}. {tname}")
+
+        # 各模板查询步骤
+        if result.get("query_steps"):
+            context_parts.append("\n查询步骤:")
+            for i, step in enumerate(result["query_steps"], 1):
+                summary = step.get("summary", step.get("result", ""))
+                context_parts.append(f"  {i}. {step.get('description', step.get('tool_id', ''))}: {summary}")
+
+        # 各模板数据
+        for template_id, data in result.get("data", {}).items():
+            context_parts.append(f"\n【{template_id} 数据】")
+            if isinstance(data, list):
+                context_parts.append(f"查询到 {len(data)} 条记录")
+                for i, item in enumerate(data[:5]):
+                    item_str = json.dumps(item, ensure_ascii=False)
+                    context_parts.append(f"  {i+1}. {item_str[:300]}")
+            elif isinstance(data, dict):
+                # 简化显示关键字段
+                key_fields = ["driverCode", "driverName", "groupName", "scheduleDate", "attendanceStatus",
+                              "rank", "total_drivers", "cumulative_mileage", "task_count", "assigned_mileage",
+                              "is_rest", "group_name"]
+                for k in key_fields:
+                    if k in data:
+                        context_parts.append(f"  - {k}: {data[k]}")
+
+        # 实体信息
+        if result.get("entities"):
+            context_parts.append("\n相关实体:")
+            for e in result["entities"]:
+                if isinstance(e, dict) and "type" in e:
+                    context_parts.append(f"  - 类型: {e.get('type')}")
+                    if e.get("data"):
+                        edata = e["data"]
+                        if isinstance(edata, dict):
+                            context_parts.append(f"    关键信息: {json.dumps({k:v for k,v in edata.items() if k in ['driverCode', 'driverName', 'rank', 'cumulative_mileage', 'is_rest', 'group_name']}, ensure_ascii=False)}")
+
+        # 添加里程排名解释
+        ranking_entity = None
+        for e in result.get("entities", []):
+            if isinstance(e, dict) and e.get("type") == "ranking":
+                ranking_entity = e.get("data")
+                break
+
+        if ranking_entity:
+            rank = ranking_entity.get("rank", 0)
+            total = ranking_entity.get("total_drivers", 0)
+            mileage = ranking_entity.get("cumulative_mileage", 0)
+            min_mileage = ranking_entity.get("mileage_range", {}).get("min", 0)
+            max_mileage = ranking_entity.get("mileage_range", {}).get("max", 0)
+
+            ranking_explanation = f"""
+【里程排名说明】
+- 排名规则：按累计里程升序排列，第1名里程最少（{min_mileage} km），第{total}名里程最多（{max_mileage} km）
+- 当前司机排名：第 {rank} 名 / 共 {total} 名司机，累计里程 {mileage} km
+- 排名含义：排名越靠前（数字越小），累计里程越少，在里程均衡策略下越容易被分配新任务
+"""
+            context_parts.append(ranking_explanation)
+
+        context = "\n".join(context_parts) if context_parts else "未查询到数据"
+
+        # 检索算法文档
+        doc_context = ""
+        if "为什么" in question or "原因" in question or "分析" in question:
+            from total_qa.docs_retriever import DocsRetriever
+            retriever = DocsRetriever()
+            doc_context = retriever.retrieve(question)
+
+        system_prompt = """你是一个数据分析助手。用户问题触发了多个查询模板，你需要综合所有查询结果来回答问题。
+
+重要规则：
+1. **综合数据**：整合所有模板的查询结果，形成完整的数据图景
+2. **先展示后分析**：先客观展示关键数据，再进行分析
+3. **回答针对性**：针对用户的原始问题回答，不要泛泛而谈
+4. **引用算法**：如有算法文档，引用相关规则解释
+
+回答格式：
+【数据摘要】
+- 列出关键数据点
+
+【分析回答】
+- 针对问题的具体分析"""
+
+        user_prompt = f"""用户问题: {question}
+
+查询结果:
+{context}
+"""
+        if doc_context:
+            user_prompt += f"""
+相关算法知识:
+{doc_context}
+"""
+
+        user_prompt += "\n请综合以上信息回答用户问题:"
+
+        try:
+            answer = self.llm.chat(system_prompt, user_prompt)
+            return answer
+        except Exception as e:
+            logger.error(f"LLM 生成答案失败: {e}")
+            return str(result.get("data"))
+
+    def _select_template(self, question: str) -> tuple[list[ThoughtTemplate] | None, dict]:
+        """选择模板并提取变量，返回模板列表"""
         if self.use_llm and self.llm:
             return self._select_template_by_llm(question)
         else:
-            return self._select_template_by_rule(question)
+            # 规则匹配返回单个模板的列表
+            template, variables = self._select_template_by_rule(question)
+            if template:
+                return [template], variables
+            return None, variables
 
     def _select_template_by_rule(self, question: str) -> tuple[ThoughtTemplate | None, dict]:
         """基于规则匹配模板"""
         variables = {}
 
-        # 直接根据问题模式匹配模板
         # 匹配司机姓名 + 班次查询
         match = re.match(r"(.+?)(今天)?排什么班", question)
         if match:
@@ -385,21 +565,20 @@ class LogQueryEngine:
                     if "任务块线路" in t.template_name:
                         return t, variables
 
-        # 无法匹配，返回 None
         return None, variables
 
     def _select_template_by_llm(self, question: str) -> tuple[ThoughtTemplate | None, dict]:
         """使用 LLM 选择模板"""
         template_list = self.registry.get_template_list_for_llm()
 
-        system_prompt = """你是一个问题分类助手。根据用户问题，选择最合适的模板并提取变量。
+        system_prompt = """你是一个问题分类助手。根据用户问题，选择所有相关的模板并提取变量。
 
 注意事项：
-1. 变量提取要准确：
-   - driverCode 是司机的英文编码（如 gaobaolin1, zhangdongxu41）
-   - driverName 是司机的中文姓名（如 高保林, 张东旭）
-   - blockId 是任务块的数字ID
-2. 如果问题中同时出现 driverCode 和 driverName，两个都要提取
+1. **多选模板**：可以选择多个相关模板，按相关性排序。系统会依次执行所有模板并共享查询结果。
+2. **变量提取规则**：
+   - driver: 司机的中文姓名或英文编码（如 高保林、gaobaolin1）
+   - blockId: 任务块的数字ID
+   - 如果问题中有司机相关信息，统一放到 driver 字段
 3. 只返回 JSON，不要其他内容"""
 
         user_prompt = f"""用户问题: {question}
@@ -409,40 +588,57 @@ class LogQueryEngine:
 
 请返回 JSON 格式:
 {{
-    "template_id": "选中的模板ID",
+    "template_ids": ["模板ID1", "模板ID2", ...],
     "variables": {{
-        "driverCode": "司机英文编码（如有）",
-        "driverName": "司机中文姓名（如有）",
+        "driver": "司机姓名或编码（如有）",
         "blockId": "任务块ID（如有）"
     }}
 }}"""
 
         response = self.llm.chat(system_prompt, user_prompt)
         try:
-            # 提取 JSON
             json_match = re.search(r'\{.*\}', response, re.DOTALL)
             if json_match:
                 result = json.loads(json_match.group())
-                template = self.registry.get_template_by_id(result.get("template_id", ""))
-                logger.info(f"LLM 选择模板: {template.template_id if template else 'None'}, 变量: {result.get('variables', {})}")
-                return template, result.get("variables", {})
+                template_ids = result.get("template_ids", [])
+                # 兼容旧格式（单个 template_id）
+                if not template_ids and result.get("template_id"):
+                    template_ids = [result.get("template_id")]
+
+                templates = []
+                for tid in template_ids:
+                    t = self.registry.get_template_by_id(tid)
+                    if t:
+                        templates.append(t)
+
+                if templates:
+                    # 兼容旧变量名：把 driverCode 或 driverName 映射到 driver
+                    variables = result.get("variables", {})
+                    if "driver" not in variables:
+                        if variables.get("driverCode"):
+                            variables["driver"] = variables["driverCode"]
+                        elif variables.get("driverName"):
+                            variables["driver"] = variables["driverName"]
+
+                    logger.info(f"LLM 选择模板: {[t.template_id for t in templates]}, 变量: {variables}")
+                    return templates, variables
         except Exception as e:
             logger.error(f"LLM 响应解析失败: {e}")
 
         return None, {}
 
-    def _execute_template(self, template: ThoughtTemplate, variables: dict) -> dict:
-        """执行模板的查询步骤"""
+    def _execute_template_legacy(self, template: ThoughtTemplate, variables: dict) -> dict:
+        """执行模板的查询步骤（旧格式兼容）"""
         result = {
             "question": variables.get("_original_question", ""),
             "carrier_team": self.carrier_team,
             "date": self.date,
             "answer": None,
-            "raw_answer": None,  # 原始字段值
+            "raw_answer": None,
             "entities": [],
             "query_steps": [],
             "data": None,
-            "status": "success",  # success, not_found, error
+            "status": "success",
         }
 
         current_data = None
@@ -462,11 +658,9 @@ class LogQueryEngine:
             if step_result.get("entity"):
                 result["entities"].append(step_result["entity"])
 
-            # 记录查询状态
             if step.action == "query" and step_result.get("not_found"):
                 result["status"] = "not_found"
 
-            # 记录提取的答案
             if step.action == "extract" and step_result.get("answer") is not None:
                 raw_answer = step_result["answer"]
 
@@ -476,22 +670,19 @@ class LogQueryEngine:
         return result
 
     def _execute_step(self, step: QueryStep, variables: dict, current_data: dict | None) -> dict:
-        """执行单个查询步骤"""
+        """执行单个查询步骤（旧格式兼容）"""
         result = {"data": None, "entity": None, "summary": "", "answer": None, "not_found": False}
 
         if step.action == "query":
-            # 执行查询
             entity_type = step.entity_type
             field_name = step.field_name
             field_value = step.field_value
 
-            # 替换变量
             if field_value and field_value.startswith("{") and field_value.endswith("}"):
                 var_name = field_value[1:-1]
                 field_value = variables.get(var_name, "")
 
             if entity_type == "driver":
-                # 根据字段名查询司机
                 if field_name == "driverName":
                     driver = self._find_driver_by_name(field_value)
                 elif field_name == "driverCode":
@@ -536,12 +727,11 @@ class LogQueryEngine:
                     result["not_found"] = True
 
         elif step.action == "extract":
-            # 提取字段
             if current_data:
                 field_name = step.field_name
                 value = self._get_field_value(current_data, field_name)
-                result["data"] = current_data  # 保持原数据
-                result["answer"] = value  # 记录答案
+                result["data"] = current_data
+                result["answer"] = value
                 result["summary"] = f"提取 {field_name} = {value}"
 
         return result
@@ -560,24 +750,11 @@ class LogQueryEngine:
         return drivers[0] if drivers else None
 
     def _get_driver_mileage_ranking(self, driver_code: str) -> dict | None:
-        """
-        获取司机的累积里程排名信息
-
-        Returns:
-            {
-                "driver_code": "gaobaolin1",
-                "cumulative_mileage": 727.0,
-                "rank": 6,
-                "total_drivers": 29,
-                "percentile": 20.7,  # 排名百分比（越低表示里程越少）
-            }
-        """
-        # 获取所有司机的里程数据
+        """获取司机的累积里程排名信息"""
         mileage_data = self.indexer.query("driver_mileage")
         if not mileage_data:
             return None
 
-        # 按累积里程排序
         driver_mileages = []
         for m in mileage_data:
             fields = m.get("fields", {})
@@ -589,10 +766,8 @@ class LogQueryEngine:
                     "cumulative_mileage": float(mileage),
                 })
 
-        # 按里程升序排序（里程少的排前面）
         driver_mileages.sort(key=lambda x: x["cumulative_mileage"])
 
-        # 找到目标司机的排名
         total_drivers = len(driver_mileages)
         for rank, item in enumerate(driver_mileages, 1):
             if item["driver_code"] == driver_code:
@@ -606,17 +781,15 @@ class LogQueryEngine:
                         "min": driver_mileages[0]["cumulative_mileage"],
                         "max": driver_mileages[-1]["cumulative_mileage"],
                     },
-                    # 所有司机里程列表（供分析）
                     "all_mileages": [x["cumulative_mileage"] for x in driver_mileages],
                 }
 
         return None
 
     def _get_task_block_mileage(self, task_blocks: list[dict]) -> float:
-        """计算任务块的总里程（从日志行中解析）"""
+        """计算任务块的总里程"""
         total_mileage = 0.0
         for block in task_blocks:
-            # 尝试从字段中获取里程
             mileage = block.get("mileage") or block.get("totalMileage")
             if mileage:
                 try:
@@ -626,18 +799,7 @@ class LogQueryEngine:
         return total_mileage if total_mileage > 0 else None
 
     def _get_driver_assignment_info(self, driver_code: str) -> dict | None:
-        """
-        获取司机的任务分配信息（包含本次分配里程）
-
-        Returns:
-            {
-                "driver_code": "gaobaolin1",
-                "task_count": 4,
-                "cumulative_mileage": 1030.0,
-                "assigned_mileage": 303.83,
-                ...
-            }
-        """
+        """获取司机的任务分配信息"""
         assignments = self.indexer.query("driver_assignment", "driverCode", driver_code)
         if assignments:
             fields = assignments[0].get("fields", {})
@@ -651,7 +813,7 @@ class LogQueryEngine:
             }
         return None
 
-    def _get_field_value(self, data: dict, path: str) -> Any:
+    def _get_field_value(self, data: dict, path: str) -> any:
         """获取嵌套字段值"""
         if not data or not path:
             return None
@@ -689,7 +851,7 @@ def run_single_query(engine: LogQueryEngine, question: str) -> None:
     if result.get("query_steps"):
         print(f"\n查询步骤:")
         for i, step in enumerate(result["query_steps"], 1):
-            print(f"  {i}. {step['description']}")
+            print(f"  {i}. {step.get('description', step.get('tool_id', ''))}")
 
     if result.get("entities"):
         print(f"\n相关实体:")

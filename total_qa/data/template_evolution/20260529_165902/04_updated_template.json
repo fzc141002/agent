@@ -1,0 +1,84 @@
+{
+  "template_id": "TPL_v2_003",
+  "template_name": "司机任务分配分析",
+  "description": "分析为什么给某个司机分配了特定任务",
+  "input_vars": [
+    "driverCode",
+    "driverName"
+  ],
+  "output_var": "analysis",
+  "examples": [
+    "为什么给 gaobaolin1 分发了亳州利辛站的任务？",
+    "为什么没有给 liguang185 安排任务？"
+  ],
+  "score": 2,
+  "hit_count": 2,
+  "miss_count": 0,
+  "tool_calls": [
+    {
+      "tool_id": "query_driver_by_code",
+      "params": {
+        "driverCode": "{driverCode}"
+      },
+      "description": "根据司机编码查询司机信息",
+      "save_as": "driver_info",
+      "extract_to": ""
+    },
+    {
+      "tool_id": "get_driver_schedule",
+      "params": {
+        "driverCode": "{driverCode}"
+      },
+      "description": "校验司机排班状态（在岗、休息、请假等）",
+      "save_as": "schedule_status",
+      "extract_to": ""
+    },
+    {
+      "tool_id": "query_task_blocks_by_driver",
+      "params": {
+        "driverCode": "{driverCode}"
+      },
+      "description": "查询司机的任务块",
+      "save_as": "task_blocks",
+      "extract_to": ""
+    },
+    {
+      "tool_id": "get_mileage_ranking",
+      "params": {
+        "driverCode": "{driverCode}"
+      },
+      "description": "获取里程排名",
+      "save_as": "ranking",
+      "extract_to": ""
+    },
+    {
+      "tool_id": "get_driver_assignment",
+      "params": {
+        "driverCode": "{driverCode}"
+      },
+      "description": "获取任务分配详情",
+      "save_as": "assignment",
+      "extract_to": ""
+    }
+  ],
+  "thought_pattern": {
+    "scenario": "用户想了解任务分配的原因",
+    "reasoning_steps": [
+      "识别司机编码",
+      "查询司机基本信息",
+      "校验排班状态：若为'休息'或'请假'，直接输出排班原因并终止流程",
+      "若状态为'在岗'，查询司机的任务块列表",
+      "获取里程排名信息",
+      "获取本次分配信息",
+      "综合分析分配原因（竞争力、里程等因素）"
+    ],
+    "data_needs": [
+      "司机信息",
+      "排班状态",
+      "任务块列表",
+      "里程排名",
+      "分配信息"
+    ],
+    "expected_output": "任务分配原因分析"
+  }
+}

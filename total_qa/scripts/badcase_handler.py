@@ -624,6 +624,12 @@ class BadcaseManager:
 
         return record
 
+    def record_only(self, question: str, carrier_team: str, date: str, error: str) -> BadcaseRecord:
+        """只记录 badcase，不自动处理（供后续手动处理）"""
+        record = self.recorder.record(question, carrier_team, date, error)
+        logger.info(f"badcase 已记录（未自动处理）: {record.badcase_id}")
+        return record
+
     def process_all_pending(self):
         """处理所有 pending 的 badcase"""
         badcases = self.recorder.get_pending_badcases()

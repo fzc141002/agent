@@ -1,0 +1,105 @@
+{
+  "template_id": "TID_9e6dd5",
+  "template_name": "司机无任务原因查询模板",
+  "description": "多步查询：司机无任务原因查询（优先判断排班状态）",
+  "input_vars": [
+    "driverCode",
+    "driverName"
+  ],
+  "output_var": "result",
+  "examples": [
+    "张亮为什么没有任务？",
+    "武海蒙为什么没有任务？"
+  ],
+  "score": 1,
+  "hit_count": 1,
+  "miss_count": 0,
+  "tool_calls": [
+    {
+      "tool_id": "",
+      "params": {},
+      "description": "查询司机基础信息",
+      "save_as": "",
+      "extract_to": ""
+    },
+    {
+      "tool_id": "",
+      "params": {},
+      "description": "查询司机排班状态",
+      "save_as": "",
+      "extract_to": ""
+    },
+    {
+      "tool_id": "",
+      "params": {},
+      "description": "查询司机任务列表",
+      "save_as": "",
+      "extract_to": ""
+    },
+    {
+      "tool_id": "",
+      "params": {},
+      "description": "查询司机任务块",
+      "save_as": "",
+      "extract_to": ""
+    }
+  ],
+  "thought_pattern": {
+    "scenario": "",
+    "reasoning_steps": [],
+    "data_needs": [],
+    "expected_output": ""
+  },
+  "query_steps": [
+    {
+      "action": "query",
+      "entity_type": "driver",
+      "field_name": "driverCode",
+      "field_value": "{driverCode}",
+      "description": "根据司机编码查询司机信息"
+    },
+    {
+      "action": "extract",
+      "entity_type": "driver",
+      "field_name": "groupName",
+      "field_value": "",
+      "description": "获取班组信息"
+    },
+    {
+      "action": "query",
+      "entity_type": "schedule",
+      "field_name": "driverCode",
+      "field_value": "{driverCode}",
+      "description": "查询司机排班/出勤状态"
+    },
+    {
+      "action": "extract",
+      "entity_type": "schedule",
+      "field_name": "scheduleStatus",
+      "field_value": "",
+      "description": "获取排班状态（如休息、休假、上班）"
+    },
+    {
+      "action": "condition",
+      "entity_type": "",
+      "field_name": "scheduleStatus",
+      "field_value": "上班",
+      "description": "判断排班状态是否为上班，若为休息或休假则直接返回排班原因并终止后续步骤"
+    },
+    {
+      "action": "query",
+      "entity_type": "task",
+      "field_name": "driverCode",
+      "field_value": "{driverCode}",
+      "description": "查询任务分配"
+    },
+    {
+      "action": "query",
+      "entity_type": "task_block",
+      "field_name": "carrierDriverCode",
+      "field_value": "{driverCode}",
+      "description": "查询任务块分配"
+    }
+  ],
+  "target_source": "task_block,driver,task,schedule"
+}

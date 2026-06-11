@@ -224,6 +224,10 @@ class LogParser:
                 (r"groupCode=(\S+?)(?:,|\)|$)", "groupCode"),
                 # attendanceStatus
                 (r"attendanceStatus=(\d+)", "attendanceStatus"),
+                # workGroup.startTime -> startTime (上班时间，格式如 1D04:00 表示第1天04:00)
+                (r"startTime=(\dD\d{2}:\d{2})", "startTime"),
+                # workGroup.endTime -> endTime (下班时间，格式如 1D19:30 表示第1天19:30)
+                (r"endTime=(\dD\d{2}:\d{2})", "endTime"),
             ],
             "task": [
                 (r"nodeCode=(\w+)", "nodeCode"),
