@@ -287,6 +287,7 @@ class QueryDriver(MetaTool):
     def execute(self, params: dict, context: ToolContext) -> ToolResult:
         driver = params.get("driver")
         schedule_date = params.get("scheduleDate") or context.date
+        original_input = driver  # 保存原始输入
 
         if not driver:
             return ToolResult(success=False, error="缺少司机姓名或编码")
@@ -308,27 +309,38 @@ class QueryDriver(MetaTool):
         else:
             drivers = context.indexer.query("driver")
 
-        # 根据类型匹配
-        matched = None
+        # 收集所有匹配的司机（支持模糊匹配多结果）
+        exact_matches = []  # 精确匹配
+        prefix_matches = []  # 前缀匹配
+
         for d in drivers:
             fields = d.get("fields", {})
             if is_name:
-                # 中文姓名匹配
-                if fields.get("driverName") == driver:
-                    matched = d
-                    break
+                # 中文姓名匹配（精确）
+                if fields.get("driverName") == original_input:
+                    exact_matches.append(d)
             else:
-                # 英文编码匹配：先精确匹配，再前缀匹配
+                # 英文编码匹配
                 code = fields.get("driverCode", "")
                 if code == driver:
-                    matched = d
-                    break
-                elif code.startswith(driver) and matched is None:
-                    # 前缀匹配，继续找是否有更精确的匹配
-                    matched = d
+                    exact_matches.append(d)
+                elif code.startswith(driver):
+                    prefix_matches.append(d)
 
-        if matched:
-            fields = matched.get("fields", {})
+        # 优先使用精确匹配
+        matched = exact_matches if exact_matches else prefix_matches
+
+        if not matched:
+            input_type = "姓名" if is_name else "编码"
+            return ToolResult(
+                success=False,
+                error=f"未找到司机({input_type}): {original_input}",
+                summary=f"未找到司机: {original_input}"
+            )
+
+        # 单个匹配：返回单个结果（保持兼容）
+        if len(matched) == 1:
+            fields = matched[0].get("fields", {})
             matched_code = fields.get("driverCode", "")
             if matched_code != driver and matched_code.startswith(driver):
                 logger.info(f"模糊匹配: {driver} -> {matched_code}")
@@ -339,12 +351,24 @@ class QueryDriver(MetaTool):
                 metadata={"entity_type": "driver"}
             )
 
-        # 未找到
-        input_type = "姓名" if is_name else "编码"
+        # 多个匹配：返回所有结果列表
+        logger.info(f"模糊匹配到 {len(matched)} 个司机: {original_input}")
+        results = []
+        for d in matched:
+            fields = d.get("fields", {})
+            results.append({
+                "driverCode": fields.get("driverCode"),
+                "driverName": fields.get("driverName"),
+                "groupName": fields.get("groupName"),
+                "attendanceStatus": fields.get("attendanceStatus"),
+                "scheduleDate": fields.get("scheduleDate"),
+            })
+
         return ToolResult(
-            success=False,
-            error=f"未找到司机({input_type}): {driver}",
-            summary=f"未找到司机: {driver}"
+            success=True,
+            data={"drivers": results, "count": len(results), "is_multiple": True},
+            summary=f"找到 {len(results)} 个匹配的司机",
+            metadata={"entity_type": "driver", "multiple": True}
         )
 
     def _name_to_code(self, name: str) -> str | None:
@@ -783,78 +807,112 @@ class GetDriverSchedule(MetaTool):
                 driver_input = driver_code
                 is_name = False
 
+        # 收集所有匹配的司机
+        exact_matches = []  # 精确匹配
+        prefix_matches = []  # 前缀匹配
+
         # 根据输入类型查询
         if is_name:
             # 中文姓名：先查询所有司机，再匹配姓名
             all_drivers = context.indexer.query("driver", schedule_date=schedule_date)
-            matched_drivers = []
             for d in all_drivers:
                 fields = d.get("fields", {})
-                if fields.get("driverName") == driver_input and fields.get("scheduleDate") == schedule_date:
-                    matched_drivers.append(d)
+                if fields.get("driverName") == original_input and fields.get("scheduleDate") == schedule_date:
+                    exact_matches.append(d)
         else:
             # 英文编码：先尝试精确匹配，再尝试模糊匹配
-            matched_drivers = context.indexer.query(
+            exact_matches = context.indexer.query(
                 "driver",
                 entity_id=driver_input,
                 schedule_date=schedule_date
             )
 
-            # 如果精确匹配失败，尝试模糊匹配（前缀匹配）
-            if not matched_drivers:
+            # 如果没有精确匹配，尝试前缀匹配（收集所有匹配）
+            if not exact_matches:
                 all_drivers = context.indexer.query("driver", schedule_date=schedule_date)
                 for d in all_drivers:
                     fields = d.get("fields", {})
                     code = fields.get("driverCode", "")
-                    # 前缀匹配：majingdong 匹配 majingdong3
+                    # 前缀匹配
                     if code.startswith(driver_input):
-                        # 只添加匹配日期的记录
                         if fields.get("scheduleDate") == schedule_date:
-                            matched_drivers.append(d)
+                            prefix_matches.append(d)
                             logger.info(f"模糊匹配: {driver_input} -> {code}")
-                            break  # 只取第一个匹配
 
-        # 在结果中找到匹配日期的记录
+        # 合并匹配结果
+        matched_drivers = exact_matches if exact_matches else prefix_matches
+
+        if not matched_drivers:
+            input_type = "姓名" if is_name else "编码"
+            return ToolResult(
+                success=False,
+                error=f"未找到司机({input_type}) {original_input} 在 {schedule_date} 的排班信息",
+                summary="未找到排班信息"
+            )
+
+        # 构建结果数据的辅助函数
+        def build_result(fields: dict) -> dict:
+            group_name = fields.get("groupName", "")
+            group_code = fields.get("groupCode", "")
+            is_rest = group_name == "休息" or group_code is None or group_code == "null"
+            work_time = self._parse_work_time(fields)
+
+            result_data = {
+                "driver_code": fields.get("driverCode"),
+                "driver_name": fields.get("driverName"),
+                "schedule_date": schedule_date,
+                "group_name": group_name,
+                "group_code": group_code,
+                "is_rest": is_rest,
+                "attendance_status": fields.get("attendanceStatus"),
+            }
+            result_data.update(work_time)
+            return result_data
+
+        # 单个匹配：返回单个结果（保持兼容）
+        if len(matched_drivers) == 1:
+            fields = matched_drivers[0].get("fields", {})
+            result_data = build_result(fields)
+
+            summary = f"排班: {result_data['group_name']}"
+            if result_data["is_rest"]:
+                summary += "（休息）"
+            elif result_data.get("start_time") or result_data.get("end_time"):
+                summary += f"（{result_data.get('start_time', '?')} - {result_data.get('end_time', '?')}）"
+
+            return ToolResult(
+                success=True,
+                data=result_data,
+                summary=summary,
+                metadata={"entity_type": "schedule", "is_rest": result_data["is_rest"]}
+            )
+
+        # 多个匹配：返回所有结果列表
+        logger.info(f"模糊匹配到 {len(matched_drivers)} 个司机: {original_input}")
+        results = []
         for d in matched_drivers:
             fields = d.get("fields", {})
-            if fields.get("scheduleDate") == schedule_date:
-                group_name = fields.get("groupName", "")
-                group_code = fields.get("groupCode", "")
-                is_rest = group_name == "休息" or group_code is None or group_code == "null"
+            results.append(build_result(fields))
 
-                # 解析上下班时间
-                work_time = self._parse_work_time(fields)
+        # 生成汇总
+        summary_parts = []
+        for r in results:
+            if r["is_rest"]:
+                summary_parts.append(f"{r['driver_name']}({r['driver_code']}): 休息")
+            else:
+                time_info = ""
+                if r.get("start_time"):
+                    time_info = f" {r['start_time']}"
+                    if r.get("end_time"):
+                        end = f"次日{r['end_time']}" if r.get("cross_day") else r['end_time']
+                        time_info += f"-{end}"
+                summary_parts.append(f"{r['driver_name']}({r['driver_code']}): {r['group_name']}{time_info}")
 
-                result_data = {
-                    "driver_code": fields.get("driverCode"),
-                    "driver_name": fields.get("driverName"),
-                    "schedule_date": schedule_date,
-                    "group_name": group_name,
-                    "group_code": group_code,
-                    "is_rest": is_rest,
-                    "attendance_status": fields.get("attendanceStatus"),
-                }
-                # 添加工作时间信息
-                result_data.update(work_time)
-
-                summary = f"排班: {group_name}"
-                if is_rest:
-                    summary += "（休息）"
-                elif work_time.get("start_time") or work_time.get("end_time"):
-                    summary += f"（{work_time.get('start_time', '?')} - {work_time.get('end_time', '?')}）"
-
-                return ToolResult(
-                    success=True,
-                    data=result_data,
-                    summary=summary,
-                    metadata={"entity_type": "schedule", "is_rest": is_rest}
-                )
-
-        input_type = "姓名" if is_name else "编码"
         return ToolResult(
-            success=False,
-            error=f"未找到司机({input_type}) {driver_input} 在 {schedule_date} 的排班信息",
-            summary="未找到排班信息"
+            success=True,
+            data={"drivers": results, "count": len(results), "is_multiple": True},
+            summary=f"找到 {len(results)} 个匹配: " + "; ".join(summary_parts),
+            metadata={"entity_type": "schedule", "multiple": True}
         )
 
     def _name_to_code(self, name: str) -> str | None:

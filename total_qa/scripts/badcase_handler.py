@@ -1,17 +1,17 @@
 """
-Badcase 处理模块
+Badcase 管理模块
 
-处理无法匹配模板的问题，自动学习新模板
+记录和处理无法匹配模板的问题。
+
+重要：模板进化需要人工输入正确答案作为监督信号。
+没有正确答案的自动进化无法验证结果正确性。
 
 用法:
-    # 处理所有 pending 的 badcase
-    python -m total_qa.scripts.badcase_handler --process-all
-
     # 查看状态
     python -m total_qa.scripts.badcase_handler --status
 
-    # 处理单个 badcase
-    python -m total_qa.scripts.badcase_handler --id BC_20260529_001
+    # 交互式处理（推荐）
+    python -m total_qa.scripts.badcase_cli --all
 """
 from __future__ import annotations
 
@@ -20,7 +20,6 @@ import json
 import logging
 import os
 import re
-import threading
 from dataclasses import dataclass, field, asdict
 from datetime import datetime
 from typing import Any
@@ -176,7 +175,11 @@ class BadcaseRecorder:
 
 
 class BadcaseProcessor:
-    """Badcase 处理器 - 使用 LLM 分析并生成模板"""
+    """Badcase 处理器 - 使用 LLM 分析并生成新模板
+
+    用于处理无法匹配现有模板的问题，生成新的模板。
+    注意：必须提供正确答案作为监督信号，否则无法验证模板正确性。
+    """
 
     # 可用实体类型及其字段
     ENTITY_INFO = {
@@ -208,9 +211,24 @@ class BadcaseProcessor:
         self.llm = llm
         self.recorder = BadcaseRecorder()
 
-    def process(self, badcase: BadcaseRecord) -> BadcaseRecord:
-        """处理单个 badcase"""
+    def process(self, badcase: BadcaseRecord, correct_answer: str | None = None) -> BadcaseRecord:
+        """处理单个 badcase
+
+        Args:
+            badcase: 待处理的 badcase 记录
+            correct_answer: 正确答案（必须提供，用于验证模板正确性）
+
+        Returns:
+            处理后的 badcase 记录
+        """
         logger.info(f"处理 badcase: {badcase.badcase_id}")
+
+        if not correct_answer:
+            logger.error("必须提供正确答案才能处理 badcase")
+            badcase.status = "failed"
+            badcase.fail_reason = "缺少正确答案，无法验证模板"
+            self.recorder.update_badcase(badcase)
+            return badcase
 
         # 更新状态为处理中
         badcase.status = "processing"
@@ -235,11 +253,13 @@ class BadcaseProcessor:
                 self.recorder.update_badcase(badcase)
                 return badcase
 
-            # 3. 验证模板
-            is_valid, answer = self._validate_template(template, badcase)
+            # 3. 验证模板（使用正确答案验证）
+            is_valid, answer = self._validate_template_with_answer(
+                template, badcase, correct_answer
+            )
             if not is_valid:
                 badcase.status = "failed"
-                badcase.fail_reason = "模板验证失败"
+                badcase.fail_reason = f"模板验证失败：生成的答案与正确答案不匹配"
                 self.recorder.update_badcase(badcase)
                 return badcase
 
@@ -248,7 +268,7 @@ class BadcaseProcessor:
             badcase.extracted_template_id = template.template_id
 
             # 5. 记录答案
-            badcase.resolved_answer = str(answer)
+            badcase.resolved_answer = correct_answer
             badcase.status = "resolved"
             self.recorder.update_badcase(badcase)
 
@@ -498,6 +518,54 @@ class BadcaseProcessor:
 
         return False, None
 
+    def _validate_template_with_answer(
+        self,
+        template: ThoughtTemplate,
+        badcase: BadcaseRecord,
+        correct_answer: str,
+    ) -> tuple[bool, Any]:
+        """验证模板是否能产生与正确答案匹配的结果
+
+        Args:
+            template: 待验证的模板
+            badcase: badcase 记录
+            correct_answer: 正确答案
+
+        Returns:
+            (是否验证通过, 生成的答案)
+        """
+        # 先执行模板获取输出
+        is_valid, generated_answer = self._validate_template(template, badcase)
+        if not is_valid:
+            return False, None
+
+        # 比对答案
+        generated_str = str(generated_answer).strip().lower()
+        correct_str = correct_answer.strip().lower()
+
+        # 1. 精确匹配
+        if generated_str == correct_str or correct_str in generated_str:
+            return True, generated_answer
+
+        # 2. 关键信息匹配（提取数字、姓名等）
+        import re
+        patterns = [r'\d+', r'[一-鿿]{2,4}', r'[a-z]+\d*']
+        correct_keys = set()
+        for pattern in patterns:
+            correct_keys.update(re.findall(pattern, correct_str))
+
+        if correct_keys:
+            matched = sum(1 for k in correct_keys if k in generated_str)
+            match_ratio = matched / len(correct_keys)
+            if match_ratio >= 0.7:  # 70% 以上关键信息匹配
+                return True, generated_answer
+
+        # 3. 不匹配
+        logger.warning(
+            f"答案不匹配 - 生成: {generated_answer}, 正确: {correct_answer}"
+        )
+        return False, generated_answer
+
     def _extract_variables(self, question: str, input_vars: list[str]) -> dict:
         """从问题中提取变量值"""
         variables = {}
@@ -580,20 +648,6 @@ class BadcaseProcessor:
         logger.info(f"模板已保存: {template.template_id}")
 
 
-def process_badcase_async(badcase: BadcaseRecord, use_llm: bool = False):
-    """异步处理 badcase"""
-    llm = None
-    if use_llm:
-        try:
-            config = ProjectConfig()
-            llm = LLMClient(config.llm)
-        except Exception as e:
-            logger.warning(f"无法初始化 LLM: {e}")
-
-    processor = BadcaseProcessor(llm)
-    processor.process(badcase)
-
-
 class BadcaseManager:
     """Badcase 管理器 - 提供统一入口"""
 
@@ -609,35 +663,15 @@ class BadcaseManager:
             except Exception as e:
                 logger.warning(f"无法初始化 LLM: {e}")
 
-    def record_and_process_async(self, question: str, carrier_team: str, date: str, error: str):
-        """记录 badcase 并异步处理"""
-        # 记录
-        record = self.recorder.record(question, carrier_team, date, error)
-
-        # 异步处理
-        thread = threading.Thread(
-            target=process_badcase_async,
-            args=(record, self.use_llm)
-        )
-        thread.daemon = True
-        thread.start()
-
-        return record
-
     def record_only(self, question: str, carrier_team: str, date: str, error: str) -> BadcaseRecord:
-        """只记录 badcase，不自动处理（供后续手动处理）"""
+        """只记录 badcase，不自动处理（供后续手动处理）
+
+        模板进化需要人工输入正确答案作为监督信号，
+        没有正确答案的自动进化无法验证结果正确性。
+        """
         record = self.recorder.record(question, carrier_team, date, error)
-        logger.info(f"badcase 已记录（未自动处理）: {record.badcase_id}")
+        logger.info(f"badcase 已记录: {record.badcase_id}，请使用 badcase_cli 进行手动处理")
         return record
-
-    def process_all_pending(self):
-        """处理所有 pending 的 badcase"""
-        badcases = self.recorder.get_pending_badcases()
-        processor = BadcaseProcessor(self._llm)
-
-        for badcase in badcases:
-            if badcase.status == "pending":
-                processor.process(badcase)
 
     def get_status(self) -> dict:
         """获取 badcase 状态"""
@@ -645,22 +679,10 @@ class BadcaseManager:
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Badcase 处理")
-    parser.add_argument(
-        "--process-all", action="store_true",
-        help="处理所有 pending 的 badcase"
-    )
+    parser = argparse.ArgumentParser(description="Badcase 管理")
     parser.add_argument(
         "--status", action="store_true",
         help="查看 badcase 状态"
-    )
-    parser.add_argument(
-        "--id", type=str, default=None,
-        help="处理指定 ID 的 badcase"
-    )
-    parser.add_argument(
-        "--use-llm", action="store_true",
-        help="使用 LLM 分析问题"
     )
     parser.add_argument(
         "--verbose", "-v", action="store_true",
@@ -673,11 +695,11 @@ def main():
         format="%(asctime)s [%(name)s] %(levelname)s: %(message)s",
     )
 
-    manager = BadcaseManager(use_llm=args.use_llm)
+    manager = BadcaseManager()
 
     if args.status:
         status = manager.get_status()
-        print("\nBadcase 状态:")
+        print("\n=== Badcase 状态 ===")
         print(f"  总数: {status.get('total_count', 0)}")
         print(f"  待处理: {status.get('pending_count', 0)}")
         print(f"  已解决: {status.get('resolved_count', 0)}")
@@ -688,32 +710,11 @@ def main():
         # 列出 pending 的 badcase
         badcases = manager.recorder.get_pending_badcases()
         if badcases:
-            print("\n待处理的问题:")
+            print(f"\n待处理的问题 ({len(badcases)} 个):")
             for bc in badcases:
                 print(f"  - [{bc.badcase_id}] {bc.question}")
-
-    elif args.process_all:
-        print("开始处理所有 pending 的 badcase...")
-        manager.process_all_pending()
-        print("处理完成")
-
-    elif args.id:
-        # 处理指定 ID
-        filepath = os.path.join(PENDING_DIR, f"{args.id}.json")
-        if not os.path.exists(filepath):
-            print(f"未找到 badcase: {args.id}")
-            return
-
-        with open(filepath, "r", encoding="utf-8") as f:
-            data = json.load(f)
-            badcase = BadcaseRecord.from_dict(data)
-
-        processor = BadcaseProcessor(manager._llm)
-        result = processor.process(badcase)
-        print(f"处理结果: {result.status}")
-        if result.resolved_answer:
-            print(f"答案: {result.resolved_answer}")
-
+            print("\n提示: 使用 badcase_cli 进行交互式处理")
+            print("  python -m total_qa.scripts.badcase_cli --all")
     else:
         parser.print_help()
 

@@ -92,7 +92,7 @@ class LogQueryEngine:
     3. 执行引擎: 协调模板和工具执行（ToolExecutor）
     """
 
-    def __init__(self, carrier_team: str, date: str, use_llm: bool = False, badcase_auto_process: bool = True):
+    def __init__(self, carrier_team: str, date: str, use_llm: bool = False):
         self.carrier_team = carrier_team
         self.date = date
         self.log_path = f"total_qa/data/logs/{carrier_team}/{date}.log"
@@ -110,8 +110,8 @@ class LogQueryEngine:
             config = ProjectConfig()
             self.llm = LLMClient(config.llm)
 
-        # Badcase 管理
-        self.badcase_auto_process = badcase_auto_process
+        # Badcase 管理（只记录，不自动处理）
+        # 进化需要人工输入正确答案，才有监督信号
         self.badcase_manager = BadcaseManager(use_llm=use_llm)
 
     def load_data(self) -> bool:
@@ -152,14 +152,14 @@ class LogQueryEngine:
         # 1. 选择模板（支持多选）
         templates, variables = self._select_template(question)
         if not templates:
-            # 记录 badcase 并异步处理
-            if self.badcase_auto_process:
-                self.badcase_manager.record_and_process_async(
-                    question=original_question,
-                    carrier_team=self.carrier_team,
-                    date=self.date,
-                    error="无法匹配模板"
-                )
+            # 只记录 badcase，不自动处理
+            # 进化需要人工输入正确答案作为监督信号
+            self.badcase_manager.record_only(
+                question=original_question,
+                carrier_team=self.carrier_team,
+                date=self.date,
+                error="无法匹配模板"
+            )
             return {"error": "无法匹配模板", "question": original_question, "badcase_recorded": True}
 
         # 保存原始问题
@@ -903,10 +903,6 @@ def main():
         help="使用 LLM 进行模板选择"
     )
     parser.add_argument(
-        "--no-badcase-process", action="store_true",
-        help="禁用 badcase 自动处理"
-    )
-    parser.add_argument(
         "--verbose", "-v", action="store_true",
         help="详细日志"
     )
@@ -918,7 +914,6 @@ def main():
     engine = LogQueryEngine(
         args.carrier_team, args.date,
         use_llm=args.use_llm,
-        badcase_auto_process=not args.no_badcase_process
     )
 
     if args.interactive:
